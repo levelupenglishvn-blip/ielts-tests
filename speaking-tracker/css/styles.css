@@ -12,8 +12,8 @@
   --cream:#F6F8F6; --cream-line:#DCE3DD; --yellow:#8FC7A6; --yellow-ink:#2F4A3A;   /* legacy token names, now calm neutral/green (no yellow or cream surfaces) */
   --grey-tint:#EEF0EE; --danger:#A32A1F; --danger-tint:#FBE9E6;
   --radius:14px; --radius-sm:10px;
-  --font:Arial,"Helvetica Neue",Helvetica,sans-serif;
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --font:Helvetica,"Helvetica Neue",Arial,sans-serif;
+  --mono:var(--font);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -757,7 +757,7 @@ button.wkp:hover{border-color:var(--ink-3)}
    Brand logo SVG remains untouched; no filters, recolouring or replacement.
    ===================================================================== */
 :root{
-  --font:'Be Vietnam Pro',Arial,Helvetica,sans-serif;
+  
   --green:#15934e;--green-btn:#0f7f3f;--green-dark:#08602c;
   --green-tint:#eaf5ee;--green-line:#a0d2b5;
   --ink:#1d1e1e;--ink-2:#4b4b4b;--ink-3:#616161;

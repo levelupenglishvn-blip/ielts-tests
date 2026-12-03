@@ -19,11 +19,25 @@
     const m = /^plan(\d*)$/.exec(from || ''), w = m && m[1] ? Number(m[1]) : wk;
     return { href: base() + '/plan' + (w ? '/' + w : ''), label: 'Về Practice Plan' };
   }
-  function shell(inner) {
+  function shell(inner, intensive = false) {
     const preview = !!S.preview;
-    return h`<header class="s-top"><a class="brand" href="${preview ? '#/t' : '#/s'}">${LU.wordmark()}</a>
-      <a class="btn ghost sm" href="${base()}/pronunciation">Pronunciation Practice</a>
-      ${preview ? h`<a class="btn ghost sm" href="#/t">← Giáo viên</a>` : h`<button class="btn ghost sm" data-action="logout">Đăng xuất</button>`}</header>
+    if (LU.SI && LU.SI.decorate) setTimeout(() => LU.SI.decorate(preview), 0);   // Speaking Intensive: new-feedback badge (never blocks)
+    const account = preview ? h`<a href="#/t">Về trang giáo viên</a>` : h`<button data-action="logout">Đăng xuất</button>`;
+    // One header for every student page (Speaking Intensive design): logo | area menu | account.
+    const hs = location.hash, areas = [
+      ['intensive', 'Speaking Intensive', base() + '/intensive'],
+      ['mock', 'Mock Test Feedback', base()],
+      ['practice', 'Thư viện luyện tập', base() + '/practice'],
+      ['pronunciation', 'Pronunciation Practice', base() + '/pronunciation']];
+    const cur = intensive || /\/intensive(\/|$)/.test(hs) ? 'intensive' : /\/pronunciation(\/|$)/.test(hs) ? 'pronunciation'
+      : /\/(practice|module)(\/|$)/.test(hs) ? 'practice' : 'mock';
+    const curLabel = areas.find(a => a[0] === cur)[1];
+    const header = h`<header class="s-top ib-top">
+      <a class="brand" href="${base()}">${LU.wordmark()}</a>
+      <details class="ib-switch" name="ib-navigation"><summary><span data-si-nav class="si-nav-lbl">${curLabel}</span></summary>
+        <div>${areas.map(a => h`<a href="${a[2]}" aria-current="${a[0] === cur ? 'page' : 'false'}">${a[0] === 'intensive' ? 'Speaking Intensive · Buổi học của em' : a[1]}</a>`)}</div></details>
+      <details class="ib-account" name="ib-navigation"><summary>Tài khoản</summary><div>${account}</div></details></header>`;
+    return h`${header}
       <main class="s-wrap">${preview ? h`<div class="notice info" style="margin-top:0">Chế độ xem trước của giáo viên — đây là màn hình học viên sẽ thấy (chỉ đọc, không ghi nhận tiến độ).</div>` : ''}${inner}</main>`;
   }
   const ackKey = () => 'lu.s.ack.' + String((LU.session.get() || {}).token || '').slice(-16);
@@ -54,6 +68,7 @@
     if (S.preview !== preview) { S.prog = null; S.sel = null; S.br = { q: '', group: '', sub: '' }; }
     S.preview = preview;
     rest = rest || [];
+    if (rest[0] === 'intensive' && LU.SI) return LU.SI.route({ mode: preview ? 'preview' : 'student', sid: preview, base: base() + '/intensive', shell: inner => shell(inner, true) }, rest.slice(1), navId);
     if (rest[0] === 'pronunciation') return pronunciationView(rest[1] ? decodeURIComponent(rest[1]) : '', navId);
     if (rest[0] === 'module' && rest[1]) return moduleView(decodeURIComponent(rest[1]), rest[2] || 'extra', rest[3] || '', navId);
     if (rest[0] === 'plan') return planView(Number(rest[1]), navId);

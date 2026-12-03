@@ -1,0 +1,272 @@
+/* Student-facing Speaking Intensive and its dialogs. Kelly Green editorial edition. */
+:where(.si, .ib-top, #ic-help, #si-goals, #dlg:has(.si-modal)) {
+  --kelly: #4ec575;
+  --paper-green: #edf7ee;
+  --soft-green: #d2ebd7;
+  --marker-green: #9be8aa;
+  --ink: #191919;
+  --ink-2: #414641;
+  --green-tint: var(--paper-green);
+  --line: #c3ccc5;
+  --line-strong: var(--ink);
+  --green-dark: #245e36;
+  font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+}
+.si-marker {
+  background: linear-gradient(transparent 66%,var(--marker-green) 66% 93%,transparent 93%);
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.si-fashion-art {
+  display: block;
+  width: clamp(100px,12vw,168px);
+  height: 84px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.ib-assignment {
+  background: #fff;
+  border: solid var(--ink);
+  border-width: 3px 0 1px;
+  border-radius: 0;
+  padding: 30px 8px;
+}
+.ib-assignment .si-fashion-art {margin-right:auto; margin-left:12px}
+.ib-assignment p, .ic-question > .si-muted {color:var(--ink-2)}
+.ib-top {border-color:var(--ink)}
+.ib-top summary, .ib-text, .ib-footlink {background:var(--paper-green);color:var(--ink);border-radius:5px;padding:6px 9px}
+.ib-footlink {width:fit-content}
+.ib-top details > div {border-color:var(--ink)}
+.ib-tiles a, .ib-row, .si-card, .si-focus-panel, .si-slot, .si-fb-list li {border-color:var(--ink)}
+.ib-tiles a {border-width:0 0 1px;border-radius:0;background:var(--paper-green)}
+a.ib-row, .ib-current, .ib-list a:hover, .ib-tiles a:hover {background:var(--paper-green)}
+.ib-list a:hover, .ib-tiles a:hover {background:var(--soft-green)}
+.ic-frame {border:solid var(--ink);border-width:3px 0 1px;border-radius:0;background:white;box-shadow:none}
+.ic-layout, .ic-menu, .ib-page, .ic-question h2, .ic-topic {color:var(--ink)}
+.ic-layout aside {background:var(--paper-green);border-right:1px solid var(--ink)}
+.ic-menu summary,.ic-submit .ic-section {background:var(--soft-green);border:0;border-bottom:1px solid #8ba891;border-radius:0}
+.ic-tools summary {background:transparent;border-bottom:0}
+.ic-menu summary:hover,.ic-section:hover {background:var(--soft-green)}
+.ic-section[aria-current=page] {background:var(--kelly);color:var(--ink)}
+.ic-children a:hover .ic-label,.ic-children a[aria-current=step] .ic-label {background:none;color:var(--ink)}
+.ic-children a:hover .ic-label {text-decoration:underline;text-underline-offset:3px}
+.ic-children .ic-stop,.ic-children a[aria-current=step] .ic-stop {
+  background:#fff;border:1.5px solid var(--ink);flex:none;
+}
+.ic-stop[data-done=true]::after,.ic-children a[aria-current=step] .ic-stop::after {
+  content:"";width:7px;height:7px;border-radius:50%;background:var(--ink);
+}
+.ic-main {background:white;padding:clamp(22px,4vw,56px)}
+.ic-question-top {border-bottom:1px solid var(--ink);padding-bottom:6px}
+.ic-question-top .eyebrow {background:none;color:var(--ink);padding:0}
+.ic-question {gap:16px}
+.ic-question h2 {
+  width:100%;max-width:none;text-wrap:wrap;font-size:clamp(23px,2.1vw,32px);
+  letter-spacing:-.025em;line-height:1.25;
+}
+.ic-question-top .eyebrow {font-size:14px}
+.ic-question .btn {min-height:42px;padding:8px 14px;font-size:14px;border-radius:7px;white-space:normal}
+.ic-question .si-row {margin-top:0}
+.ic-reminder {display:flex;align-items:baseline;gap:9px;padding:8px 12px;background:var(--paper-green);border-radius:5px}
+.ic-reminder strong,.ic-reminder small {display:block;font-size:14px;line-height:1.45}
+.ic-reminder small {color:var(--ink-2);margin-top:2px}
+.ic-reminder-icon {display:grid;place-items:center;width:17px;height:17px;border:1px solid;border-radius:50%;font-size:12px;font-weight:700;line-height:1;flex:none}
+.si .btn.ghost, .ic-question .btn.ghost, #ic-help .btn, #si-goals .btn.ghost {
+  background:var(--soft-green);border:1px solid var(--ink);color:var(--ink)
+}
+.si .btn.primary, .ic-question .btn.primary, #si-goals .btn.primary, #dlg .si-modal .btn.primary,
+#ic-help .ic-versions button[aria-pressed=true] {
+  background:var(--kelly);border:1px solid var(--ink);color:var(--ink)
+}
+.si .btn:hover:not(:disabled), #ic-help .btn:hover, #si-goals .btn:hover {filter:brightness(.96)}
+#si-goals,#ic-help,#dlg:has(.si-modal) {border:1px solid var(--ink);color:var(--ink)}
+#si-goals li,.si-modal .si-goal {background:var(--paper-green);border-color:#a4b7a8}
+#ic-help {--prompt-size:clamp(18px,1.75vw,22px)}
+#ic-help header {border-color:var(--ink)}
+#ic-help h2 {font-size:var(--prompt-size);line-height:1.3;text-align:center;margin:18px 24px 10px}
+.ic-method {
+  margin:0 26px 22px;
+  padding:12px 16px;
+  border-inline-start:4px solid var(--kelly);
+  background:var(--paper-green);
+  text-align:center;
+}
+.ic-method p {font-size:14px;line-height:1.5;margin:0;color:var(--ink-2)}
+.ic-steps {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;
+  padding:0;margin:0;align-items:stretch;font-size:var(--prompt-size);line-height:1.25;font-weight:600;
+}
+.ic-steps li {display:grid;align-content:center;padding:4px 12px;position:relative}
+.ic-steps li+li::before {content:"";width:7px;height:7px;border:solid var(--ink-2);border-width:1px 1px 0 0;transform:translate(-50%,-50%) rotate(45deg);position:absolute;top:50%;left:0}
+.ic-steps+p {margin-top:8px}
+.ic-columns .ic-prompts label {color:var(--ink)}
+.ic-prompts label:first-child {margin-top:0}
+.ic-columns section+section {border-color:var(--ink)}
+.ic-group {background:var(--paper-green);border-radius:4px}
+.ic-group b {color:var(--ink)}
+.ic-model {border-color:var(--ink);background:white}
+.ic-transcript summary,.ic-model details>summary {color:var(--ink)}
+@media(max-width:740px){
+  .ic-layout aside {border-right:0;border-bottom:1px solid var(--ink)}
+  .ic-main {padding:20px 16px}
+  .si-fashion-art {width:88px;height:57px}
+  .ib-assignment {padding:18px 6px}
+  .ib-assignment .si-fashion-art {margin-left:0}
+  .ic-method {margin:0 16px 18px}
+}
+
+@media(max-width:520px){
+  #ic-help {--prompt-size:clamp(15px,4vw,18px)}
+  .ic-method {padding:10px 4px}
+  .ic-steps li {padding:4px 7px}
+}
+
+/* ===================================================================================================
+   Đợt chỉnh 02/12/2026 (trước đây là các bản index repair 1–4, nay gộp vào đây)
+   - Danh sách module: 18 bắt buộc 3 cột × 6 (đọc từ trên xuống), 7 tự chọn xếp theo hàng; ô số nền đen chữ trắng viền xanh.
+   - Trạng thái nộp: hộp đỏ "Chưa nộp", hộp xanh "Đã nộp".
+   - Mục lục: không tô nền câu đang chọn; vòng tròn viền, chấm đen nhỏ = đã luyện.
+   - Màn luyện: Bước 1 (nhắc nhở vàng 1 dòng) / Bước 2 (nút) thẳng cột; nút câu tiếp tách xuống dưới.
+   - Nút và Ver 1/Ver 2: nền trắng, chữ đen đậm. Pop-up: hộp công thức nền vàng, 3 bước cùng cỡ câu hỏi.
+   =================================================================================================== */
+:where(.si, .ib-top, #ic-help, #si-goals) { --warn-bg:#fff4d9; --warn-line:#e3a008; --warn-ink:#6b4300; --red:#d93025; --red-bg:#fde8e6; --green-box:#1f7a3d; }
+
+/* ---------- 1. module list ---------- */
+.ib-catalog { max-width:1100px }
+.ib-cat { margin-top:26px }
+.ib-cat-h { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:2px solid var(--ink); padding-bottom:8px; margin-bottom:12px }
+.ib-cat-h h2 { margin:0; font-size:18px; letter-spacing:-.02em }
+.ib-legend { display:flex; gap:8px }
+.ib-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 14px }
+.ib-grid.core { grid-template-rows:repeat(6,auto); grid-auto-flow:column }   /* 01–06 | 07–12 | 13–18 */
+.ib-grid.ext { grid-auto-flow:row }                                           /* T1 T2 T3 → T4 T5 T6 → T7 */
+.ib-mod { display:flex; align-items:center; gap:10px; min-height:54px; padding:8px 10px; border:1px solid var(--ink); border-radius:6px; background:#fff; color:var(--ink); text-decoration:none }
+a.ib-mod:hover { background:var(--paper-green) }
+.ib-mod.ib-locked { border-color:#c3ccc5; color:#59645d; background:#fafbf9 }
+.ib-sq { flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:4px; background:var(--kelly); border:1px solid var(--ink); color:var(--ink); font-weight:700; font-size:13px; font-variant-numeric:tabular-nums }
+.ib-locked .ib-sq { background:var(--soft-green); border-color:#a4b7a8; color:#3c4a40 }
+.ib-mod-t { flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.25 }
+.ib-mod-t strong { font-size:14.5px; font-weight:700 }
+.ib-mod-t small { font-size:12px; color:var(--ink-2); margin-top:2px }
+.ib-box { flex:none; display:inline-block; padding:3px 8px; border-radius:4px; font-size:12px; font-weight:700; line-height:1.3; white-space:nowrap; border:1.5px solid }
+.ib-box.todo { background:var(--red-bg); color:var(--red); border-color:var(--red) }
+.ib-box.done { background:var(--paper-green); color:var(--green-box); border-color:var(--green-box) }
+.ib-box.soon { background:transparent; color:#6b756e; border:1px dashed #a7b1a9; font-weight:400 }
+.ib-hub-box { margin-top:8px }
+.ib-detail-sub { display:flex; align-items:center; gap:10px; margin-top:18px }
+.ib-detail-sub .ib-footlink { margin-top:0 }
+
+/* ---------- 3. contents (left column) ---------- */
+.ic-children a .ic-label, .ic-children a[aria-current=step] .ic-label, .ic-children a:hover .ic-label { background:none !important }
+.ic-children a[aria-current=step] .ic-label { font-weight:700; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px }
+.ic-children a:not([aria-current=step]) .ic-label { font-weight:400 }
+.ic-children .ic-stop, .ic-children a[aria-current=step] .ic-stop { width:16px; height:16px; background:#fff !important; border:1.5px solid var(--ink) !important }
+.ic-children a[aria-current=step] .ic-stop { border-width:2px !important }
+.ic-children a[aria-current=step] .ic-stop:not([data-done=true])::after { content:none }
+.ic-stop[data-done=true]::after { content:""; width:6px; height:6px; border-radius:50%; background:var(--ink) }   /* dot + white gap */
+
+/* ---------- 4. practice screen ---------- */
+.ic-question { gap:14px }
+.ic-question-top .eyebrow { font-size:13px }
+.ic-question h2 { width:100%; max-width:none; font-size:clamp(20px,1.55vw,24px); line-height:1.3; letter-spacing:-.015em; text-wrap:pretty }
+.ic-question > p, .ic-question > ul { font-size:15px; margin:0 }
+.ic-question .btn { min-height:38px; padding:7px 13px; font-size:13.5px }
+.ic-reminder.warn { display:flex; align-items:flex-start; gap:10px; margin:0; padding:9px 14px 9px 12px; background:var(--warn-bg); border:1px solid var(--warn-line); border-left-width:4px; border-radius:4px; color:var(--warn-ink) }
+.ic-reminder.warn strong { display:block; font-size:14px; line-height:1.4; color:var(--warn-ink) }
+.ic-reminder.warn small { display:block; font-size:13px; line-height:1.4; color:#7a5a1d; margin-top:1px }
+.ic-reminder.warn .ic-reminder-icon { width:20px; height:20px; border:0; border-radius:50%; background:var(--warn-line); color:#fff; font-size:13px; font-weight:700; margin-top:1px }
+
+/* ---------- 5. pop-up method row ---------- */
+.ic-method-row { display:flex; align-items:center; gap:14px }
+.ic-method-lbl { flex:none; padding:4px 10px; border-radius:4px; background:var(--ink); color:#fff; font-size:13px; font-weight:700; letter-spacing:.01em }
+.ic-method-row .ic-steps { flex:1 }
+
+@media (max-width:900px) {
+  .ib-grid, .ib-grid.core { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:none; grid-auto-flow:row }
+}
+@media (max-width:600px) {
+  .ib-grid, .ib-grid.core { grid-template-columns:1fr }
+  .ic-method-row { flex-direction:column; align-items:stretch; gap:6px }
+  .ic-method-lbl { align-self:center }
+}
+
+/* keep the green buttons readable on hover / after a pop-up closes (the base style turned them dark green with dark text) */
+.si .btn.primary:hover:not(:disabled), .ic-question .btn.primary:hover:not(:disabled), #ic-help .btn.primary:hover, #si-goals .btn.primary:hover { background:#43b367; color:var(--ink); filter:none }
+.ic-question .btn:focus-visible, .ib-page .btn:focus-visible { outline:2px solid var(--ink); outline-offset:2px }
+
+/* ---------- 1. white boxes, black bold text ---------- */
+.ib-sq { background:#fff; border:1.5px solid var(--ink); color:var(--ink); font-weight:700 }
+.ib-locked .ib-sq { background:#fff; border-color:#a4b7a8; color:#59645d }
+.si .btn.primary, .si .btn.ghost, .ic-question .btn.primary, .ic-question .btn.ghost,
+#ic-help .btn, #ic-help .btn.primary, #si-goals .btn, #si-goals .btn.primary, #dlg .si-modal .btn.primary,
+#ic-help .ic-versions button, #ic-help .ic-versions button[aria-pressed=true] {
+  background:#fff; color:var(--ink); font-weight:700; border:1px solid var(--ink); filter:none
+}
+.si .btn.primary, .ic-question .btn.primary, #si-goals .btn.primary, #dlg .si-modal .btn.primary { border-width:2px }
+.si .btn:hover:not(:disabled), .si .btn.primary:hover:not(:disabled), .ic-question .btn.primary:hover:not(:disabled),
+#ic-help .btn:hover, #ic-help .btn.primary:hover, #si-goals .btn:hover, #si-goals .btn.primary:hover { background:#f2f4f2; color:var(--ink); filter:none }
+#ic-help .ic-versions button { border-color:#aeb6b0; color:var(--ink-2) }
+#ic-help .ic-versions button[aria-pressed=true] { border:2px solid var(--ink); color:var(--ink) }
+#ic-help .ic-versions button[aria-pressed=true]::before { content:"✓ " }
+
+/* ---------- 3. practice screen ---------- */
+.ic-question { gap:0 }
+.ic-question h2 { margin:20px 0 18px }
+.ic-question > p, .ic-question > ul { margin:-8px 0 16px }
+.ic-flow { display:grid; grid-template-columns:62px minmax(0,1fr); align-items:center; gap:12px 14px; width:100% }
+.ic-flow-n { font-size:13px; font-weight:700; color:var(--ink-2); white-space:nowrap }
+.ic-reminder.warn { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0; padding:9px 14px; border:0; border-left:4px solid var(--warn-line); border-radius:0 4px 4px 0; background:var(--warn-bg) }
+.ic-reminder.warn strong { display:inline; font-size:14px }
+.ic-reminder-hint { font-size:13.5px; color:#7a5a1d }
+.ic-reminder.warn .ic-reminder-icon { margin:0 }
+.ic-next-row { width:100%; display:flex; justify-content:flex-end; margin-top:24px; padding-top:16px; border-top:1px solid #dfe3df }
+
+/* ---------- 4. pop-up formula ---------- */
+#ic-help { --prompt-size:19px }
+#ic-help h2 { font-size:var(--prompt-size); font-weight:700 }
+.ic-method { background:var(--warn-bg); border:1px solid var(--warn-line); border-inline-start:1px solid var(--warn-line); border-radius:6px; padding:10px 16px; text-align:left }
+.ic-method-row { gap:0 }
+.ic-method-lbl { background:none; color:var(--warn-ink); font-size:13px; font-weight:700; padding:0 16px 0 0; margin-right:4px; border-right:1px solid var(--warn-line); border-radius:0 }
+.ic-steps { font-size:var(--prompt-size); font-weight:700; color:var(--ink) }
+.ic-steps li { padding:2px 12px }
+.ic-method p { color:var(--warn-ink); text-align:left; margin-top:6px }
+
+@media (max-width:600px) {
+  .ic-flow { grid-template-columns:1fr; gap:4px }
+  .ic-flow-n { margin-top:8px }
+  .ic-next-row .btn { width:100% }
+  .ic-method-lbl { border-right:0; padding:0 }
+  .ic-steps { font-size:16px }
+}
+/* steps flow left to right after the label, arrows centred in the gaps */
+.ic-method-row .ic-steps { display:flex; flex-wrap:wrap; align-items:center; gap:4px 0; grid-template-columns:none }
+.ic-method-row .ic-steps li { display:block; padding:2px 16px; font-size:var(--prompt-size); line-height:1.3 }
+.ic-method-row .ic-steps li:first-child { padding-left:16px }
+.ic-method-row .ic-steps li+li { padding-left:30px }
+.ic-method-row .ic-steps li+li::before { left:12px; border-color:var(--warn-ink) }
+.ic-method-row { justify-content:center }
+.ic-method-row .ic-steps { flex:0 1 auto }
+#ic-help h2, .ic-method-row .ic-steps li { letter-spacing:-.02em }
+.ic-method p { text-align:center }
+
+:where(.si) { --mod-green:#1f7a3d; --mod-green-soft:#5f8f6d }
+.ib-mod, .ib-mod.ib-locked { background:#fff; border:1px solid var(--ink) }
+a.ib-mod:hover { background:#f4f8f4 }
+.ib-sq, .ib-locked .ib-sq { background:#fff; border:1.5px solid var(--ink); color:var(--mod-green) }
+.ib-mod-t strong { color:var(--mod-green) }
+.ib-locked .ib-sq, .ib-locked .ib-mod-t strong { color:var(--mod-green-soft) }
+.ib-mod-t small { color:var(--ink-2) }
+
+.ic-flow { row-gap:24px }
+.ic-question h2 { margin-bottom:24px }
+.ic-next-row { margin-top:30px }
+@media (max-width:600px) { .ic-flow { row-gap:6px } .ic-flow > .ic-flow-n:not(:first-child) { margin-top:18px } }
+
+.ib-grid.core .ib-sq, .ib-grid.core .ib-locked .ib-sq {
+  width:34px; height:34px; border-radius:8px; background:#1e1e1e; border:2px solid #3fa152; color:#fff; font-weight:700; font-size:14px
+}
+.ib-mod-t strong, .ib-locked .ib-mod-t strong { color:var(--ink); font-weight:700 }
+
+.ib-mod .si-fashion-art {width:36px;height:36px;flex:none;object-fit:contain}

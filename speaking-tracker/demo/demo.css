@@ -1,0 +1,5 @@
+.demo-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px 12px;background:#121612;color:#fff;font:12px/1.4 var(--font)}
+.demo-bar code{font-family:inherit;background:#2b322c;padding:1px 5px;border-radius:4px;color:#B2DBC4;user-select:all}
+.demo-bar button{background:none;border:1px solid #656D66;color:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px}
+body{padding-bottom:64px}
+#demo-reset{margin-left:auto}

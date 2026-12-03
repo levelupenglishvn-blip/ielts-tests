@@ -20,7 +20,7 @@
       const s = LU.session.get();
       if (s && !opts.anonymous) body.token = s.token;
       const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), LU.CFG.REQUEST_TIMEOUT_MS) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), opts.timeoutMs || LU.CFG.REQUEST_TIMEOUT_MS) : null;   // opts.timeoutMs: longer wait for recording uploads
       let res;
       try {
         res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ctrl ? ctrl.signal : undefined });

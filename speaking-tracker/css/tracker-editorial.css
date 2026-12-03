@@ -1,0 +1,287 @@
+/* =====================================================================
+   tracker-editorial.css — Speaking Tracker v3.1 (03/12/2026)
+   Brings Mock Test, Practice library / vocabulary, Pronunciation and the teacher dashboard onto the
+   Speaking Intensive "Tạp chí · Kelly Green" design. Loaded LAST; presentation only — no handler,
+   ID or data attribute depends on it.
+     ink #191919 · paper green #EDF7EE · soft green #D2EBD7 · kelly #4EC575 · square border #3FA152
+     buttons: white, black bold text, primary 2px ink border, secondary 1px · pressed: 2px + ✓
+     numbers: rounded black square, white bold text, 2px green border
+     status: red box = chưa làm / chưa đủ · green box = hoàn thành · yellow = đang làm · dashed = khoá
+   ===================================================================== */
+:root {
+  --ed-ink: #191919; --ed-ink-2: #414641; --ed-ink-3: #5d665f;
+  --ed-paper: #edf7ee; --ed-soft: #d2ebd7; --ed-kelly: #4ec575; --ed-marker: #9be8aa; --ed-sq: #3fa152;
+  --ed-line: #c3ccc5; --ed-red: #d93025; --ed-red-bg: #fde8e6; --ed-green: #1f7a3d;
+  --ed-warn-bg: #fff4d9; --ed-warn: #e3a008; --ed-warn-ink: #6b4300;
+  --ink: var(--ed-ink); --ink-2: var(--ed-ink-2); --ink-3: var(--ed-ink-3);
+  --green-tint: var(--ed-paper); --line-strong: var(--ed-ink);
+  --font: Helvetica, "Helvetica Neue", Arial, sans-serif;
+}
+html, body, button, input, select, textarea { font-family: var(--font) }
+body { color: var(--ed-ink); background: #fff }
+h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; color: var(--ed-ink) }
+.eyebrow { color: var(--ed-green); font-weight: 700 }
+
+/* ---------- buttons: white, black bold ---------- */
+.btn, .btn.ghost, .btn.primary, .btn.dark, .btn.plum, .btn.back {
+  background: #fff; color: var(--ed-ink); border: 1px solid var(--ed-ink); border-radius: 7px; font-weight: 700; box-shadow: none;
+}
+.btn.primary, .btn.dark { border-width: 2px }
+.btn:hover:not(:disabled), .btn.ghost:hover:not(:disabled), .btn.primary:hover:not(:disabled), .btn.dark:hover:not(:disabled), .btn.plum:hover:not(:disabled) {
+  background: var(--ed-paper); color: var(--ed-ink); border-color: var(--ed-ink);
+}
+.btn[aria-pressed="true"], .btn.sel { border-width: 2px; background: #fff }
+.btn[aria-pressed="true"]::before, .btn.sel::before { content: "✓"; font-weight: 700 }
+.btn.warn { background: #fff; color: var(--ed-red); border: 2px solid var(--ed-red) }
+.btn.warn:hover:not(:disabled) { background: var(--ed-red-bg); color: var(--ed-red) }
+.btn.danger, .btn.del { background: #fff; color: var(--ed-red); border: 1px solid var(--ed-red) }
+.btn.danger { border-width: 2px }
+.btn.danger:hover:not(:disabled), .btn.del:hover:not(:disabled) { background: var(--ed-red-bg); color: var(--ed-red); border-color: var(--ed-red) }
+.btn.danger:not(:disabled) { background: var(--ed-red); color: #fff }
+.btn.danger:hover:not(:disabled) { background: #b8261c; color: #fff }
+.linkbtn { color: var(--ed-ink); font-weight: 700; text-underline-offset: 3px }
+.linkbtn.plum, .linkbtn:hover { color: var(--ed-ink) }
+
+/* ---------- form fields ---------- */
+select, input[type=text], input[type=password], input[type=search], textarea {
+  border: 1px solid var(--ed-ink); border-radius: 6px; background: #fff; color: var(--ed-ink);
+}
+input[type=checkbox], input[type=radio] { accent-color: var(--ed-ink) }
+
+/* ---------- status boxes ---------- */
+.badge, .tag, .chip, .si-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 4px; border: 1.5px solid var(--ed-line);
+  background: #fff; color: var(--ed-ink-2); font-size: 12px; font-weight: 700; line-height: 1.3; white-space: nowrap;
+}
+.badge.completed, .badge.eligible, .badge.done, .tag.pr-chip.all, .tag-g { background: var(--ed-paper); color: var(--ed-green); border-color: var(--ed-green) }
+.badge.not_started, .badge.not_eligible, .tag-i, .tag.pending { background: var(--ed-red-bg); color: var(--ed-red); border-color: var(--ed-red) }
+.badge.in_progress, .tag.pr-chip { background: var(--ed-warn-bg); color: var(--ed-warn-ink); border-color: var(--ed-warn) }
+.badge.locked { background: transparent; color: #6b756e; border: 1px dashed #a7b1a9; font-weight: 400 }
+
+/* ---------- notices ---------- */
+.notice, .err { border-radius: 4px; border: 0; border-left: 4px solid var(--ed-ink); background: var(--ed-paper); color: var(--ed-ink) }
+.notice.bad, .err { border-left-color: var(--ed-red); background: var(--ed-red-bg); color: #7a1c15 }
+.notice.info { border-left-color: var(--ed-warn); background: var(--ed-warn-bg); color: var(--ed-warn-ink) }
+.notice.done { border-left-color: var(--ed-green); background: var(--ed-paper); color: var(--ed-green) }
+
+/* ---------- headers ---------- */
+/* student: the Speaking Intensive bar on every page */
+.s-top.ib-top { border-bottom: 1px solid var(--ed-ink) }
+.ib-top summary { list-style: none; background: var(--ed-paper); color: var(--ed-ink); border-radius: 5px; padding: 6px 10px; font-weight: 700 }
+.ib-top summary::-webkit-details-marker { display: none }
+.ib-top summary::after { content: "▾"; margin-left: 7px; font-size: 11px }
+.ib-top details[open] > summary { background: var(--ed-soft) }
+.ib-top details > div { border: 1px solid var(--ed-ink); border-radius: 8px; min-width: 250px }
+.ib-top details a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px }
+.si-nav-lbl.has-new::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--ed-red); vertical-align: 2px }
+/* teacher */
+.topbar { border-bottom: 1px solid var(--ed-ink); background: #fff }
+.brand-sub { border-left: 1px solid var(--ed-ink); color: var(--ed-ink) }
+.tabs { gap: 8px }
+.tab { background: var(--ed-paper); color: var(--ed-ink); border: 0; border-radius: 5px; min-height: 34px; padding: 6px 12px; font-weight: 700 }
+.tab:hover { background: var(--ed-soft); color: var(--ed-ink) }
+.tab[aria-current="page"] { background: var(--ed-kelly); color: var(--ed-ink); border: 0; border-radius: 5px; text-decoration: none }
+.topbar .btn[data-action="logout"] { border-width: 1px }
+
+/* section heads: heavy rule like "18 module bắt buộc" */
+.sec-title { border-bottom: 2px solid var(--ed-ink); padding-bottom: 8px; margin-bottom: 14px }
+.sec-title h2 { font-size: 18px }
+
+/* ---------- number squares (shared) ---------- */
+.tp-sq, .wk-chip b, .wkp, .ov-cell.completed .m, .step .sn, .stepper .sn {
+  font-variant-numeric: tabular-nums;
+}
+.tp-sq { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 4px; border-radius: 8px; background: #1e1e1e; border: 2px solid var(--ed-sq); color: #fff; font-weight: 700; font-size: 14px; flex: none }
+.tp-sq.ext { background: #fff; color: var(--ed-green); border: 1.5px solid var(--ed-ink) }
+
+/* ---------- teacher: week chooser ---------- */
+.wk-grid { gap: 8px }
+.wk-chip { background: #fff; border: 1px solid var(--ed-ink); border-radius: 8px; color: var(--ed-ink); padding: 8px 4px 6px; gap: 5px; box-shadow: none }
+.wk-chip b { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #1e1e1e; border: 2px solid var(--ed-sq); color: #fff; font-size: 14px; margin: 0 auto }
+.wk-chip small { color: var(--ed-ink-2); font-weight: 700 }
+.wk-chip:hover { background: var(--ed-paper) }
+.wk-chip[aria-pressed="true"] { background: var(--ed-paper); border: 2px solid var(--ed-ink); color: var(--ed-ink); box-shadow: none }
+.wk-chip[aria-pressed="true"] small { color: var(--ed-ink) }
+
+/* ---------- teacher: student list + pick bar ---------- */
+.slist { display: grid; gap: 8px; border: 0 }
+.slist li { border: 0 }
+.srow { border: 1px solid var(--ed-ink); border-radius: 6px; background: #fff; box-shadow: none }
+.srow:hover { background: var(--ed-paper) }
+.srow[aria-pressed="true"] { background: var(--ed-paper); border: 2px solid var(--ed-ink); box-shadow: none }
+.srow .nm span { font-weight: 700 }
+.srow .ov { font-weight: 700; color: var(--ed-ink) }
+.pick-bar { border-top: 2px solid var(--ed-ink); background: #fff }
+
+/* ---------- teacher: overview matrix ---------- */
+.ov-row { border-color: var(--ed-line) }
+.ov-cells { gap: 6px }
+.ov-cell { border-radius: 6px; border: 1px solid var(--ed-ink); background: #fff; color: var(--ed-ink) }
+.ov-cell .w { color: inherit; font-weight: 700 }
+.ov-cell.completed, .ov-cell.eligible { background: #1e1e1e; border: 2px solid var(--ed-sq); color: #fff }
+.ov-cell.completed .m { color: #fff; font-weight: 700 }
+.ov-cell.not_eligible { background: var(--ed-red-bg); border: 1.5px solid var(--ed-red); color: var(--ed-red) }
+.ov-cell.in_progress { background: var(--ed-warn-bg); border: 1.5px solid var(--ed-warn); color: var(--ed-warn-ink) }
+.ov-cell.locked { background: #fff; border: 1px dashed #a7b1a9; color: #6b756e }
+.ov-cell:hover:not(.locked) { outline: 2px solid var(--ed-ink); outline-offset: 1px }
+.legend span { color: var(--ed-ink-2) }
+
+/* ---------- teacher: students management ---------- */
+.mg-head { border-bottom: 2px solid var(--ed-ink); color: var(--ed-ink); font-weight: 700 }
+.mg-row { border-bottom: 1px solid var(--ed-line) }
+.mg-row .c-id { display: inline-grid; place-items: center; justify-self: start; min-width: 58px; height: 32px; padding: 0 6px; border-radius: 8px; background: #1e1e1e; border: 2px solid var(--ed-sq); color: #fff; font-weight: 700; font-size: 13px }
+.mg-row .c-act { display: flex; gap: 8px; flex-wrap: wrap }
+.mg-row.is-off .c-id { background: #fff; color: #6b756e; border: 1px dashed #a7b1a9 }
+.del-dlg p { line-height: 1.55 }
+.del-dlg .field { margin: 14px 0 6px }
+.del-dlg .field label { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 400 }
+.del-dlg .row { justify-content: flex-end }
+#dlg { border: 2px solid var(--ed-ink); border-radius: 10px }
+#dlg h2 { font-size: 19px }
+
+/* ---------- teacher: Speaking Intensive preview list ---------- */
+.tp-prev { margin: 6px 0 22px; border-top: 1px solid var(--ed-ink); border-bottom: 1px solid var(--ed-ink) }
+.tp-prev > summary { cursor: pointer; padding: 12px 6px; font-weight: 700; list-style: none; background: var(--ed-paper) }
+.tp-prev > summary::-webkit-details-marker { display: none }
+.tp-prev > summary::after { content: "  ▾"; font-size: 12px }
+.tp-prev[open] > summary::after { content: "  ▴" }
+.tp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(6, auto); grid-auto-flow: column; gap: 8px 12px; padding: 14px 0 16px }
+.tp-mod { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; border: 1px solid var(--ed-ink); border-radius: 6px; color: var(--ed-ink); font-weight: 700; text-decoration: none; background: #fff }
+.tp-mod:hover { background: var(--ed-paper) }
+.si-teacher .si-mods th[scope=row] { width: 56px }
+@media (max-width: 760px) { .tp-grid { grid-template-columns: 1fr 1fr; grid-template-rows: none; grid-auto-flow: row } }
+
+/* ---------- mock runner (teacher) ---------- */
+.mock-head h1 { font-size: 26px }
+.stepper, .mock-nav { border-bottom: 1px solid var(--ed-ink) }
+.stepper .step, .mock-nav .step { color: var(--ed-ink-2) }
+.stepper .n, .gs .gs-m {
+  display: inline-grid; place-items: center; min-width: 54px; height: 26px; padding: 0 7px; border-radius: 6px;
+  background: #1e1e1e; border: 2px solid var(--ed-sq); color: #fff; font-weight: 700; font-size: 11.5px; letter-spacing: 0;
+}
+.stepper .step[aria-current="step"], .stepper .step[aria-current="page"], .stepper .step.on, .mock-nav [aria-current] { color: var(--ed-ink); font-weight: 700; border-bottom: 3px solid var(--ed-ink) }
+.syncbar { border: 0; border-left: 4px solid var(--ed-green); background: var(--ed-paper); border-radius: 4px; color: var(--ed-green) }
+.qlist .q, .qlist li { border-color: var(--ed-line) }
+.qlist .qn, .q .qn { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: #1e1e1e; border: 2px solid var(--ed-sq); color: #fff; font-weight: 700; font-size: 12px }
+.qlist .q.done, .q[aria-pressed="true"] { background: var(--ed-paper) }
+.cue { border: 1px solid var(--ed-ink); border-radius: 8px; background: #fff }
+.timer { border: 1px solid var(--ed-ink); border-radius: 8px }
+.timer-clock { color: var(--ed-ink) }
+.band-btn, .band-pick button { border: 1px solid var(--ed-ink); border-radius: 6px; background: #fff; color: var(--ed-ink); font-weight: 700 }
+.band-btn[aria-pressed="true"], .band-pick button[aria-pressed="true"] { background: #1e1e1e; border: 2px solid var(--ed-sq); color: #fff }
+.elig-btn { border: 1px solid var(--ed-ink); border-radius: 8px; background: #fff; color: var(--ed-ink) }
+.elig-btn[aria-pressed="true"] { border-width: 2px; background: var(--ed-paper) }
+.elig-btn.no[aria-pressed="true"], .elig-btn.bad[aria-pressed="true"] { background: var(--ed-red-bg); border-color: var(--ed-red); color: var(--ed-red) }
+
+/* ---------- student: feedback dashboard ---------- */
+.fb-head { border-bottom: 2px solid var(--ed-ink); padding-bottom: 16px }
+.wk-of { background: #fff; border: 1.5px solid var(--ed-green); color: var(--ed-green); border-radius: 4px; font-weight: 700 }
+.wk-pills { gap: 6px }
+.wkp { display: inline-grid; place-items: center; min-width: 40px; height: 32px; padding: 0 6px; border-radius: 8px; font-weight: 700; font-size: 12.5px; color: #6b756e; background: #fff; border: 1px dashed #a7b1a9 }
+button.wkp, .wk-pills button.wkp, .wk-pills button.wkp[aria-current="true"] { background: #1e1e1e; border: 2px solid var(--ed-sq); color: #fff; cursor: pointer }
+button.wkp:hover { outline: 2px solid var(--ed-ink); outline-offset: 1px }
+button.wkp[aria-current="true"], .wk-pills button.wkp[aria-current="true"] { outline: 3px solid var(--ed-kelly); outline-offset: 2px }
+.wkp.todo { border-style: solid; border-color: var(--ed-ink); color: var(--ed-ink) }
+.seg { border-bottom: 1px solid var(--ed-ink) }
+.seg-b { color: var(--ed-ink-2) }
+.seg-b[aria-selected="true"], .seg-b[aria-pressed="true"], .seg-b.on { color: var(--ed-ink); border-bottom-color: var(--ed-ink) !important; box-shadow: inset 0 -3px 0 var(--ed-ink) }
+.ov-box { border-bottom: 1px solid var(--ed-ink) }
+.ov-big { background: var(--ed-warn-bg); border: 2px solid var(--ed-warn); color: var(--ed-ink); border-radius: 8px }
+.ov-two > :last-child { border-color: var(--ed-ink) }
+.nx-kicker, .kick { color: var(--ed-ink) }
+.t-note-box h3 { font-size: 20px }
+
+/* ---------- student: practice library + plan + pronunciation lists ---------- */
+.pills { gap: 8px }
+.pill { background: #fff; color: var(--ed-ink); border: 1px solid var(--ed-ink); border-radius: 7px; font-weight: 700 }
+.pill:hover { background: var(--ed-paper) }
+.pill[aria-pressed="true"] { background: #fff; color: var(--ed-ink); border-width: 2px }
+.pill[aria-pressed="true"]::before { content: "✓ "; }
+.pcards { display: grid; gap: 8px; border: 0 }
+.pcard { border: 1px solid var(--ed-ink) !important; border-radius: 6px; background: #fff !important; box-shadow: none }
+.pcard:hover, a.pcard:hover { background: var(--ed-paper) !important }
+.pc-title { font-weight: 700; color: var(--ed-ink); font-size: 15px }
+.pc-meta { color: var(--ed-green); font-weight: 700; letter-spacing: .02em }
+.pl-list { display: grid; gap: 8px }
+.pl-row { border: 1px solid var(--ed-ink); border-radius: 6px; background: #fff }
+.pl-row:hover { background: var(--ed-paper) }
+.pl-state { font-weight: 700 }
+.mod-h h1, .pr-h h1 { font-size: 26px }
+.back, a.back { color: var(--ed-ink); font-weight: 700 }
+
+/* ---------- guided practice (vocabulary / language function modules) ---------- */
+.g-nav .btn, .g-ctl .btn { border-width: 1px }
+.g-chip, .g-chips button { border: 1px solid var(--ed-ink); border-radius: 6px; background: #fff; color: var(--ed-ink); font-weight: 700 }
+.g-chip[aria-pressed="true"], .g-chips button[aria-pressed="true"] { border-width: 2px; background: var(--ed-paper) }
+.g-opts button, .g-ol button { border: 1px solid var(--ed-ink); border-radius: 6px; background: #fff; color: var(--ed-ink) }
+.g-opts button:hover:not(:disabled), .g-ol button:hover:not(:disabled) { background: var(--ed-paper) }
+.g-hit, .g-ok { background: var(--ed-paper); border-color: var(--ed-green); color: var(--ed-green) }
+.g-miss, .g-ko { background: var(--ed-red-bg); border-color: var(--ed-red); color: var(--ed-red) }
+.g-panel, .g-grp, .smp-box, .g-sample { border-color: var(--ed-ink); border-radius: 8px }
+.g-key, .g-mark { background: linear-gradient(transparent 62%, var(--ed-marker) 62% 92%, transparent 92%); color: inherit }
+
+/* ---------- pronunciation ---------- */
+.pn-theory, .pn-practice-item { border-color: var(--ed-line) }
+.pn-warning { background: var(--ed-warn-bg); border: 1px solid var(--ed-warn); border-left-width: 4px; color: var(--ed-warn-ink); border-radius: 4px }
+.pn-tag { border: 1.5px solid var(--ed-ink); border-radius: 4px; background: #fff; color: var(--ed-ink); font-weight: 700 }
+.pn-chip.pos { background: var(--ed-paper); border: 1.5px solid var(--ed-green); color: var(--ed-green) }
+.pn-chip.neg { background: var(--ed-red-bg); border: 1.5px solid var(--ed-red); color: var(--ed-red) }
+
+/* ---------- login ---------- */
+.auth { background: var(--ed-paper) }
+.auth-card { border: 2px solid var(--ed-ink); border-radius: 10px; box-shadow: none; background: #fff }
+.auth-title { color: var(--ed-ink) }
+.auth-tabs { border: 1px solid var(--ed-ink); border-radius: 8px; background: #fff }
+.auth-tabs button { color: var(--ed-ink-2); font-weight: 700; border-radius: 6px }
+.auth-tabs button[aria-pressed="true"] { background: #1e1e1e; color: #fff; box-shadow: inset 0 0 0 2px var(--ed-sq) }
+.gate { border: 2px solid var(--ed-ink); border-radius: 10px; background: #fff }
+
+/* ---------- dialog + toast ---------- */
+#toast .t { background: #1e1e1e; color: #fff; border: 2px solid var(--ed-sq); border-radius: 8px; font-size: 13px; font-weight: 700 }
+#toast .t.bad { background: var(--ed-red); border-color: var(--ed-red) }
+
+/* ---------- v3.1 follow-up: practice cards, guided steps, word chips ---------- */
+.pcard .pc-link, .pcard .pc-check, .pcard > .pc-main { padding: 12px 16px !important }
+.pcard .pc-link:hover { background: transparent }
+.pc-go { font-size: 22px; color: var(--ed-ink) }
+.gs .gs-b { color: var(--ed-ink-2) }
+.gs .gs-i.shut .gs-m { background: #fff; color: #6b756e; border: 1px dashed #a7b1a9 }
+.gs .gs-i.view { border-bottom: 3px solid var(--ed-ink) !important }
+.gs .gs-i.view .gs-l, .gs .gs-i.cur .gs-l { color: var(--ed-ink); font-weight: 700 }
+.gs .gs-i.done .gs-m::after { content: " ✓" }
+.g-ctl { background: var(--ed-paper); border-top: 1px solid var(--ed-ink); border-bottom: 1px solid var(--ed-ink) }
+.g-ctl .btn:disabled:not(.conf) { background: #fff; border: 1px dashed #a7b1a9; color: #6b756e }
+.g-gp { background: #1e1e1e; border: 2px solid var(--ed-sq); color: #fff; border-radius: 8px; font-weight: 700 }
+.g-tw, .gt.g-gtab tbody th b.g-tw { background: linear-gradient(transparent 58%, var(--ed-marker) 58% 92%, transparent 92%); color: var(--ed-ink); border-radius: 0; padding-left: 2px; padding-right: 2px }
+.gt-ex b, .gt-ex strong, .gt-ex em { background: none; color: var(--ed-ink); text-decoration: underline; text-decoration-color: var(--ed-kelly); text-decoration-thickness: 3px; text-underline-offset: 3px }
+.btn.back, a.btn.back { padding: 0 12px; gap: 6px }
+.syncbar .dot, .dot { background: var(--ed-green) }
+/* mock runner: step badges + question numbers as squares (beats the older A3 rules) */
+.stepper .step .n, .stepper .step.done .n, .stepper .step[aria-current="step"] .n {
+  display: inline-grid; place-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #1e1e1e; border: 2px solid var(--ed-sq); color: #fff; font-size: 11.5px; font-weight: 700; opacity: 1
+}
+.stepper .step:not(.done):not([aria-current="step"]) .n { background: #fff; color: var(--ed-ink-2); border: 1px solid var(--ed-ink) }
+.stepper .step[aria-current="step"] { color: var(--ed-ink); border-bottom: 3px solid var(--ed-ink) }
+.exam .q .qn, .q .qn { display: inline-grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; border-radius: 7px; background: #fff; border: 1px solid var(--ed-ink); color: var(--ed-ink); font-size: 12px; font-weight: 700 }
+.exam .q[aria-pressed="true"] .qn, .q[aria-pressed="true"] .qn { background: #1e1e1e; border: 2px solid var(--ed-sq); color: #fff }
+.exam .q[aria-pressed="true"] .qn::after { content: "" }
+.tp-prev { border-top: 0 }
+.gs .gs-i .gs-m, .gs .gs-i.cur .gs-m, .gs .gs-i.done .gs-m, .gs .gs-i.view .gs-m {
+  display: inline-grid; place-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #1e1e1e; border: 2px solid var(--ed-sq); color: #fff; font-size: 11.5px; font-weight: 700
+}
+.gs .gs-i.shut .gs-m { background: #fff; color: #6b756e; border: 1px dashed #a7b1a9 }
+.ov-cell.done { background: #1e1e1e; border: 2px solid var(--ed-sq); color: #fff }
+.ov-cell.done .w, .ov-cell.done .m { color: #fff }
+.ov-cell.not_eligible .m, .ov-cell.not_eligible .w { color: var(--ed-red) }
+.ov-cell.in_progress .m, .ov-cell.in_progress .w { color: var(--ed-warn-ink) }
+.ov-cell.locked .w, .ov-cell.locked .m { color: #6b756e }
+.ov-cell.not_started .w, .ov-cell.not_started .m { color: var(--ed-ink) }
+
+/* ---------- 03/12/2026 chỉnh lần 2 ---------- */
+/* Mock Test: số tuần = nền trắng, viền xanh, chữ đen đậm (kể cả khi đang chọn) */
+.wk-chip b, .wk-chip[aria-pressed="true"] b { background: #fff; border: 2px solid var(--ed-sq); color: var(--ed-ink); font-weight: 700 }
+.wk-pills button.wkp, .wk-pills button.wkp[aria-current="true"], button.wkp { background: #fff; border: 2px solid var(--ed-sq); color: var(--ed-ink); font-weight: 700 }
+.wk-pills button.wkp[aria-current="true"] { outline: 2px solid var(--ed-ink); outline-offset: 2px }
+/* thanh điều hướng giáo viên: hộp nền xanh nhạt; mục đang mở đậm hơn một chút + gạch chân */
+.tab, .tab[aria-current="page"] { background: var(--ed-paper); color: var(--ed-ink) }
+.tab[aria-current="page"] { background: var(--ed-soft); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px }

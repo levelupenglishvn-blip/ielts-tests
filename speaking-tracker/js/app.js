@@ -70,6 +70,7 @@
     if (!s) { const flash = LU.sess.get('lu.flash'); LU.sess.remove('lu.flash'); renderLogin(flash); return; }
     if (s.role === 'student') { LU.routes.student(id, seg.slice(1)); return; }
     if (seg[0] === 'mock' || seg[1] === 'mock') { if (seg[2] && seg[3]) { LU.routes.mock(seg[2], seg[3], id); return; } }
+    if (seg[1] === 'intensive' && LU.routes.intensive) { LU.routes.intensive(id, seg.slice(2)); return; }
     if (seg[1] === 'preview' && seg[2]) { LU.routes.preview(decodeURIComponent(seg[2]), id, seg.slice(3)); return; }
     if (seg[1] === 'overview') { LU.routes.overview(id); return; }
     if (seg[1] === 'students') { LU.routes.students(id); return; }

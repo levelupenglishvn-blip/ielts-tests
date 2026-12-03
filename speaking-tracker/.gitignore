@@ -1,0 +1,12 @@
+node_modules/
+tools/template-seed.json
+.DS_Store
+*.log
+# NEVER commit: Sheet IDs, passcodes, access codes, exports of the sheet, .clasp.json / .clasprc.json
+.clasp.json
+.clasprc.json
+*.secret
+
+# real mock content + files built from it stay private (students must not be able to read ahead)
+private/
+_demo*/

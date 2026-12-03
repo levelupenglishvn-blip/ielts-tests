@@ -9,7 +9,7 @@
     const tab = (id, href, label) => h`<a class="tab" href="${href}" aria-current="${active === id ? 'page' : 'false'}">${label}</a>`;
     return h`<header class="topbar"><div class="topbar-in">
       <a class="brand" href="#/t">${LU.wordmark()}<span class="brand-sub">SPEAKING MOCK TRACKER</span></a>
-      <nav class="tabs" aria-label="Điều hướng">${tab('home', '#/t', 'Mock Test')}${tab('overview', '#/t/overview', 'Tổng quan')}${tab('students', '#/t/students', 'Học viên')}</nav>
+      <nav class="tabs" aria-label="Điều hướng">${tab('home', '#/t', 'Mock Test')}${tab('overview', '#/t/overview', 'Tổng quan')}${tab('students', '#/t/students', 'Học viên')}${tab('intensive', '#/t/intensive', 'Speaking Intensive')}</nav>
       <button class="btn ghost sm" data-action="logout">Đăng xuất</button></div></header>
       <main class="wrap">${body}</main>`;
   };
@@ -135,7 +135,7 @@
       <div class="field"><label class="sr-only" for="n-${sid}">Tên</label><input type="text" id="n-${sid}" data-f="name" value="${s.name}" maxlength="40" placeholder="Tên học viên"></div>
       <div class="c-code"><label class="sr-only" for="c-${sid}">Mã truy cập</label><input type="text" id="c-${sid}" data-f="code" value="${s.accessCode}" spellcheck="false" autocapitalize="characters"><button type="button" class="btn ghost sm" data-action="g-code" data-sid="${sid}">Mã mới</button></div>
       <label class="c-on"><input type="checkbox" data-f="active" ${s.active ? 'checked' : ''}> Hoạt động</label>
-      <div class="c-act"><button type="button" class="btn primary sm" data-action="g-save" data-sid="${sid}">Lưu</button></div>
+      <div class="c-act"><button type="button" class="btn primary sm" data-action="g-save" data-sid="${sid}">Lưu</button>${isNew ? '' : h`<button type="button" class="btn del sm" data-action="g-del" data-sid="${sid}" aria-label="Xoá học viên ${s.name || s.id}">Xoá</button>`}</div>
       <div class="row-msg" role="status"></div></div>`;
   }
   function renderStudents() {
@@ -151,6 +151,37 @@
   const rowOf = sid => document.querySelector('.mg-row[data-row="' + sid + '"]');
   LU.actions['g-add'] = () => { T.adding = true; renderStudents(); const r = rowOf('new'); if (r) r.querySelector('[data-f=name]').focus(); };
   LU.actions['g-code'] = el => { const r = rowOf(el.dataset.sid); r.querySelector('[data-f=code]').value = LU.randomCode(); };
+  /** Delete dialog: the teacher must type the Student ID before the red button turns on. Resolves true / false. */
+  function confirmDelete(s) {
+    return new Promise(resolve => {
+      const dlg = document.getElementById('dlg');
+      dlg.innerHTML = h`<form class="dlg del-dlg" method="dialog" novalidate><h2>Xoá học viên ${s.name || s.id}?</h2>
+        <p>Toàn bộ dữ liệu của <b>${s.id}</b> sẽ bị xoá khỏi Google Sheet: kết quả mock, feedback, bài luyện, phát âm, Speaking Intensive. File ghi âm chuyển vào Thùng rác Drive (khôi phục được trong 30 ngày). <b>Không thể hoàn tác trên tracker.</b></p>
+        <div class="field"><label for="del-id">Gõ <b class="mono">${s.id}</b> để xác nhận</label><input id="del-id" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters"></div>
+        <div class="row"><button type="button" class="btn ghost" data-choice="no">Huỷ</button><button type="button" class="btn danger" data-choice="yes" disabled>Xoá vĩnh viễn</button></div></form>`.s;
+      const inp = dlg.querySelector('#del-id'), yes = dlg.querySelector('[data-choice=yes]');
+      let done = false;
+      const finish = v => { if (done) return; done = true; dlg.removeEventListener('click', onClick); dlg.removeEventListener('close', onClose); if (dlg.open) dlg.close(); resolve(v); };
+      const onClick = e => { const b = e.target.closest('[data-choice]'); if (b && !b.disabled) finish(b.dataset.choice === 'yes'); };
+      const onClose = () => finish(false);
+      inp.addEventListener('input', () => { yes.disabled = inp.value.trim().toUpperCase() !== s.id; });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!yes.disabled) finish(true); } });
+      dlg.addEventListener('click', onClick); dlg.addEventListener('close', onClose);
+      dlg.showModal(); inp.focus();
+    });
+  }
+  LU.actions['g-del'] = async el => {
+    const s = stuById(el.dataset.sid); if (!s) return;
+    if (!(await confirmDelete(s))) return;
+    const r = rowOf(s.id), msg = r && r.querySelector('.row-msg');
+    el.disabled = true; if (msg) { msg.className = 'row-msg'; msg.textContent = 'Đang xoá…'; }
+    try {
+      await LU.api.call('deleteStudent', { id: s.id, confirmId: s.id });
+      LU.drafts.list().filter(d => d.studentId === s.id).forEach(d => LU.drafts.remove && LU.drafts.remove(d.studentId, d.week));
+      if (T.sel === s.id) T.sel = null;
+      await T.load(); renderStudents(); LU.toast('Đã xoá ' + (s.name || s.id) + ' (' + s.id + ').');
+    } catch (e) { el.disabled = false; if (msg) { msg.className = 'row-msg bad'; msg.textContent = LU.errText(e, 'save'); } }
+  };
   LU.actions['g-save'] = async el => {
     const sid = el.dataset.sid, r = rowOf(sid), msg = r.querySelector('.row-msg');
     const body = { name: r.querySelector('[data-f=name]').value, accessCode: r.querySelector('[data-f=code]').value, active: r.querySelector('[data-f=active]').checked };
