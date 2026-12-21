@@ -955,7 +955,7 @@
           <li>Bài Reading có thời gian làm bài <strong>60 phút</strong>.</li>
           <li>Mỗi bài chỉ được <strong>làm và nộp một lần</strong>.</li>
           <li>Hãy kiểm tra kỹ <strong>họ tên và dấu tiếng Việt</strong> trước khi bắt đầu.</li>
-          <li>Nếu bạn đã làm bài trước đó và muốn xem lại, hãy nhập <strong>đúng họ tên và Chu kỳ đã sử dụng khi làm bài</strong> rồi chọn <strong>"Xem lại bài đã làm"</strong>.</li>
+          <li>Nếu bạn đã làm bài trước đó và muốn xem lại, hãy nhập <strong>đúng họ tên đã sử dụng khi làm bài</strong> rồi chọn <strong>"Xem lại bài đã làm"</strong>.</li>
         </ul>
       </div>
 
@@ -973,9 +973,6 @@
       <div class="field">
         <label for="student-name">Họ và tên</label>
         <input type="text" id="student-name" placeholder="Nhập đầy đủ họ và tên có dấu tiếng Việt" autocomplete="off">
-        <label for="cycle-id" style="margin-top: 12px;">Chu kỳ ôn thi</label>
-        <select id="cycle-id"><option value="" disabled selected>Chọn chu kỳ của bạn</option><option value="CYCLE-01">CYCLE-01</option><option value="CYCLE-02">CYCLE-02</option></select>
-        <div class="field-hint">Chọn CYCLE-01 hoặc CYCLE-02</div>
         <div class="field-error" id="name-error"></div>
       </div>
       <button class="btn-primary" id="name-continue-btn">Tiếp tục</button>
@@ -983,7 +980,7 @@
 
     <!-- Bước B: xác nhận họ tên -->
     <div id="entry-step-confirm" class="hidden">
-      <p class="instructions">Bạn chắc chắn đã điền đúng họ tên (đầy đủ dấu tiếng Việt) và Chu kỳ ôn thi chưa?</p>
+      <p class="instructions">Bạn chắc chắn đã điền đúng họ tên (đầy đủ dấu tiếng Việt) chưa?</p>
       <div class="confirm-name-box" id="confirm-name-box"></div>
       <label class="checkbox-row">
         <input type="checkbox" id="confirm-checkbox">
@@ -1626,7 +1623,7 @@
 
   function findAttemptsFor(testId, normalizedName, cycleId) {
     return loadAllAttempts().filter(function (a) {
-      return a.testId === testId && a.normalizedStudentName === normalizedName && (a.cycleId || "") === (cycleId || "");
+      return a.testId === testId && a.normalizedStudentName === normalizedName && (!cycleId || (a.cycleId || "") === cycleId);
     }).sort(function (a, b) {
       return new Date(a.submittedAt) - new Date(b.submittedAt);
     });
@@ -3221,5 +3218,266 @@
   }
 })();
 </script>
+
+<!-- LU self-correction (Review DEMO) -->
+<style>/* Level Up — Sổ từ vựng */
+.nb-fab{position:fixed;right:0;top:42%;z-index:9400;display:flex;flex-direction:column;align-items:center;gap:6px;
+ padding:14px 9px;border:0;border-radius:12px 0 0 12px;background:#8B3FD1;color:#fff;font:600 13.5px/1.1 inherit;
+ box-shadow:0 6px 18px rgba(60,20,110,.28);cursor:pointer}
+.nb-fab[hidden]{display:none}
+.nb-fab:hover{background:#7630B8}
+.nb-fab-t{writing-mode:vertical-rl;letter-spacing:.3px}
+.nb-fab-ic{font-size:17px}
+html.nb-lock,html.nb-lock body{overflow:hidden}
+.nb-ov{position:fixed;inset:0;z-index:9600;background:rgba(18,20,26,.48);display:flex;align-items:center;justify-content:center;padding:16px}
+.nb-ov[hidden]{display:none}
+.nb-box{background:#fff;color:#1D1E1E;width:min(860px,100%);max-height:90vh;display:flex;flex-direction:column;border-radius:16px;
+ box-shadow:0 18px 50px rgba(0,0,0,.3);overflow:hidden;font-size:15px}
+.nb-head{display:flex;align-items:center;gap:14px;padding:16px 20px 10px;border-bottom:1px solid #ECEAF2}
+.nb-head>div:first-child{flex:1;min-width:0}
+.nb-title{font-weight:800;font-size:19px;color:#5B2397}
+.nb-sub{font-size:13px;color:#667085;margin-top:2px}
+.nb-count{font-size:13px;color:#667085;white-space:nowrap}
+.nb-count b{color:#15934E}
+.nb-close{border:0;background:#F3F0F8;color:#5B2397;width:34px;height:34px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
+.nb-tabs{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+.nb-tab{border:1px solid #DCD3EA;background:#fff;color:#5B2397;border-radius:999px;padding:6px 14px;font:600 13.5px inherit;cursor:pointer}
+.nb-tab.on{background:#8B3FD1;border-color:#8B3FD1;color:#fff}
+.nb-n{font-weight:500;opacity:.75;font-size:12px}
+.nb-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 20px;flex-wrap:wrap;border-bottom:1px solid #ECEAF2}
+.nb-parts{display:flex;gap:5px;flex-wrap:wrap}
+.nb-pt{border:1px solid #DFE3EA;background:#F7F8FA;color:#344054;border-radius:8px;padding:4px 10px;font:500 12.5px inherit;cursor:pointer}
+.nb-pt.on{background:#1D1E1E;border-color:#1D1E1E;color:#fff}
+.nb-all{font-size:13px;color:#344054;display:flex;align-items:center;gap:6px;cursor:pointer}
+.nb-list{overflow-y:auto;padding:14px 20px 22px;display:grid;gap:10px;background:#FAF9FC}
+.nb-card{background:#fff;border:1px solid #E7E2F0;border-left:4px solid #8B3FD1;border-radius:10px;padding:11px 14px}
+.nb-card.is-known{border-left-color:#15934E;opacity:.78}
+.nb-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.nb-w{font-weight:800;font-size:16.5px;color:#1D1E1E}
+.nb-meta{font-size:12px;color:#8A8F9C;flex:1}
+.nb-known{border:1px solid #DFE3EA;background:#fff;color:#667085;border-radius:999px;padding:2px 10px;font:500 12px inherit;cursor:pointer}
+.nb-card.is-known .nb-known{background:#ECF6F1;border-color:#A7D7BD;color:#15934E}
+.nb-row{display:grid;grid-template-columns:70px 1fr;gap:8px;margin-top:4px;line-height:1.55}
+.nb-lbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#9AA0AC;padding-top:3px}
+.nb-ctx mark{background:#EFE3FB;color:#5B2397;font-weight:700;border-radius:3px;padding:0 2px}
+.nb-ex{color:#344054;font-style:italic}
+.nb-play{border:0;background:#1D1E1E;color:#fff;width:24px;height:24px;border-radius:50%;font-size:10px;cursor:pointer;vertical-align:middle}
+.nb-play.is-playing{background:#15934E}
+.nb-mbtn{border:1px solid #8B3FD1;background:#fff;color:#8B3FD1;border-radius:7px;padding:3px 12px;font:600 12.5px inherit;cursor:pointer;margin-right:10px}
+.nb-mbtn.on{background:#8B3FD1;color:#fff}
+.nb-m{font-weight:600;color:#15934E}
+.nb-empty{color:#667085;text-align:center;padding:30px}
+@media(max-width:600px){.nb-row{grid-template-columns:1fr;gap:0}.nb-lbl{padding-top:0}.nb-head{padding:12px 14px 8px}.nb-tabs,.nb-tools,.nb-list{padding-left:14px;padding-right:14px}
+ .nb-fab{padding:10px 7px;font-size:12px}}
+:root[data-theme="dark"] .nb-box{color:#1D1E1E}
+/* Level Up — Reading vùng thông tin */
+.rz-box{position:absolute;z-index:3;pointer-events:none;border:2.5px solid #1D1E1E;border-radius:8px;background:transparent;
+ box-shadow:0 0 0 4px rgba(29,30,30,.08);animation:rzIn .25s ease-out}
+.rz-tag{position:absolute;right:-2px;top:-24px;background:#1D1E1E;color:#fff;font:700 12px/1 var(--font-heading,inherit);padding:5px 9px;border-radius:6px 6px 0 6px;white-space:nowrap}
+@keyframes rzIn{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:none}}
+.rz-chip{display:inline-flex;align-items:center;justify-content:center;width:24px;height:22px;margin:0 5px;vertical-align:-5px;border:1.5px solid #1D1E1E;border-radius:6px;
+ background:#fff;color:#1D1E1E;cursor:pointer;padding:0;pointer-events:auto}
+.rz-chip svg{width:14px;height:14px}
+.rz-chip:hover{background:#1D1E1E;color:#fff}
+.rz-chip-demo{cursor:default;width:22px;height:18px;margin:0 2px;vertical-align:-3px}
+body.rz-review [id^="qwrap-"]{cursor:pointer}
+.rz-qactive{outline:2.5px solid #1D1E1E;outline-offset:3px;border-radius:6px}
+.rz-qactive .rz-chip{background:#1D1E1E;color:#fff}
+.rz-hint{position:relative;background:#F7F8FA;border:1px solid #DFE3EA;border-left:4px solid #1D1E1E;border-radius:10px;padding:10px 36px 10px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.55;color:#344054}
+.rz-hint-x{position:absolute;right:8px;top:8px;border:0;background:transparent;font-size:18px;color:#667085;cursor:pointer}
+:root[data-theme="dark"] .rz-box{border-color:#FFE76E;box-shadow:0 0 0 4px rgba(255,231,110,.12)}
+:root[data-theme="dark"] .rz-tag{background:#FFE76E;color:#1D1E1E}
+:root[data-theme="dark"] .rz-hint{background:#202328;border-color:#3A3F47;color:#D7DAE0}
+</style>
+<script>window.__RZ_DATA__={"q": {"1": [{"b": 1, "k": "In late 1946 or early 1947, three Bedoui", "s": 0, "e": 492}], "2": [{"b": 1, "k": "In late 1946 or early 1947, three Bedoui", "s": 212, "e": 614}], "3": [{"b": 1, "k": "In late 1946 or early 1947, three Bedoui", "s": 212, "e": 614}], "4": [{"b": 1, "k": "The origin of the Dead Sea Scrolls, whic", "s": 158, "e": 448}], "5": [{"b": 1, "k": "The majority of the texts on the Dead Se", "s": 0, "e": 229}], "6": [{"b": 1, "k": "In late 1946 or early 1947, three Bedoui", "s": 340, "e": 818}], "7": [{"b": 1, "k": "The origin of the Dead Sea Scrolls, whic", "s": 0, "e": 309}], "8": [{"b": 1, "k": "The Dead Sea Scrolls include fragments f", "s": 0, "e": 474}], "9": [{"b": 1, "k": "The writing on the Dead Sea Scrolls is m", "s": 475, "e": 874}], "10": [{"b": 1, "k": "Some of the Dead Sea Scrolls have been o", "s": 0, "e": 372}], "11": [{"b": 1, "k": "Some of the Dead Sea Scrolls have been o", "s": 64, "e": 601}], "12": [{"b": 1, "k": "In 2017, researchers from the University", "s": 234, "e": 586}], "13": [{"b": 1, "k": "In 2017, researchers from the University", "s": 400, "e": 586}], "14": [{"b": 2, "k": "The team in China re-domesticated severa", "s": 0, "e": 347}], "15": [{"b": 2, "k": "But every time a single plant with a mut", "s": 0, "e": 285}], "16": [{"b": 2, "k": "The three teams already have their eye o", "s": 0, "e": 277}], "17": [{"b": 2, "k": "It took at least 3,000 years for humans ", "s": 0, "e": 335}], "18": [{"b": 2, "k": "‘They are quite tasty,’ says Kudla. ‘A l", "s": 0, "e": 77}], "19": [{"b": 2, "k": "The three teams already have their eye o", "s": 0, "e": 277}], "20": [{"b": 2, "k": "This approach could boost the use of man", "s": 0, "e": 235}], "21": [{"b": 2, "k": "But Kudla didn’t want to reveal which sp", "s": 0, "e": 184}], "22": [{"b": 2, "k": "Groundcherries are already sold to a lim", "s": 0, "e": 537}], "23": [{"b": 2, "k": "‘This could transform what we eat,’ says", "s": 0, "e": 226}], "24": [{"b": 2, "k": "But every time a single plant with a mut", "s": 0, "e": 285}], "25": [{"b": 2, "k": "Kudla’s team made six changes altogether", "s": 0, "e": 210}], "26": [{"b": 2, "k": "The team in China re-domesticated severa", "s": 120, "e": 347}], "27": [{"b": 3, "k": "Scientific discovery is popularly believ", "s": 0, "e": 509}], "28": [{"b": 3, "k": "There may be some limited truth to this ", "s": 0, "e": 221}], "29": [{"b": 3, "k": "Setting aside such greats as Darwin and ", "s": 0, "e": 427}], "30": [{"b": 3, "k": "Consider one unheralded scientist: John ", "s": 326, "e": 757}], "31": [{"b": 3, "k": "Support for this evolutionary view of be", "s": 382, "e": 972}], "32": [{"b": 3, "k": "The notions of insight, creativity and g", "s": 0, "e": 461}], "33": [{"b": 3, "k": "The Law of Effect was advanced by psycho", "s": 0, "e": 315}], "34": [{"b": 3, "k": "The Law of Effect was advanced by psycho", "s": 193, "e": 482}], "35": [{"b": 3, "k": "Of course, the origin of human innovatio", "s": 0, "e": 463}], "36": [{"b": 3, "k": "The time seems right for abandoning the ", "s": 0, "e": 158}], "37": [{"b": 3, "k": "Scientific discovery is popularly believ", "s": 174, "e": 509}], "38": [{"b": 3, "k": "Consider one unheralded scientist: John ", "s": 162, "e": 605}], "39": [{"b": 3, "k": "Plenty of other stories show that fresh ", "s": 0, "e": 436}], "40": [{"b": 3, "k": "The Law of Effect was advanced by psycho", "s": 193, "e": 482}]}, "label": {"1": "Câu 1", "2": "Câu 2", "3": "Câu 3", "4": "Câu 4", "5": "Câu 5", "6": "Câu 6", "7": "Câu 7", "8": "Câu 8", "9": "Câu 9", "10": "Câu 10", "11": "Câu 11", "12": "Câu 12", "13": "Câu 13", "14": "Câu 14", "15": "Câu 15", "16": "Câu 16", "17": "Câu 17", "18": "Câu 18", "19": "Câu 19", "20": "Câu 20", "21": "Câu 21", "22": "Câu 22", "23": "Câu 23", "24": "Câu 24", "25": "Câu 25", "26": "Câu 26", "27": "Câu 27", "28": "Câu 28", "29": "Câu 29", "30": "Câu 30", "31": "Câu 31", "32": "Câu 32", "33": "Câu 33", "34": "Câu 34", "35": "Câu 35", "36": "Câu 36", "37": "Câu 37", "38": "Câu 38", "39": "Câu 39", "40": "Câu 40"}, "alias": {"1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9", "10": "10", "11": "11", "12": "12", "13": "13", "14": "14", "15": "15", "16": "16", "17": "17", "18": "18", "19": "19", "20": "20", "21": "21", "22": "22", "23": "23", "24": "24", "25": "25", "26": "26", "27": "27", "28": "28", "29": "29", "30": "30", "31": "31", "32": "32", "33": "33", "34": "34", "35": "35", "36": "36", "37": "37", "38": "38", "39": "39", "40": "40"}, "wrap": {"1": ["qwrap-1"], "2": ["qwrap-2"], "3": ["qwrap-3"], "4": ["qwrap-4"], "5": ["qwrap-5"], "6": ["qwrap-6"], "7": ["qwrap-7"], "8": ["qwrap-8"], "9": ["qwrap-9"], "10": ["qwrap-10"], "11": ["qwrap-11"], "12": ["qwrap-12"], "13": ["qwrap-13"], "14": ["qwrap-14"], "15": ["qwrap-15"], "16": ["qwrap-16"], "17": ["qwrap-17"], "18": ["qwrap-18"], "19": ["qwrap-19"], "20": ["qwrap-20"], "21": ["qwrap-21"], "22": ["qwrap-22"], "23": ["qwrap-23"], "24": ["qwrap-24"], "25": ["qwrap-25"], "26": ["qwrap-26"], "27": ["qwrap-27"], "28": ["qwrap-28"], "29": ["qwrap-29"], "30": ["qwrap-30"], "31": ["qwrap-31"], "32": ["qwrap-32"], "33": ["qwrap-33"], "34": ["qwrap-34"], "35": ["qwrap-35"], "36": ["qwrap-36"], "37": ["qwrap-37"], "38": ["qwrap-38"], "39": ["qwrap-39"], "40": ["qwrap-40"]}, "vocab": [{"tab": "topic", "w": "manuscripts", "h": "manuscripts", "c": "Word of the find spread, and Bedouins and archaeologists eventually unearthed tens of thousands of additional scroll fragments from 10 nearby caves; together they make up between 800 and 900 manuscripts.", "m": "bản viết tay cổ", "src": "Passage 1", "sub": "Archaeology & ancient texts", "e": "The library holds many medieval manuscripts."}, {"tab": "topic", "w": "archaeological discoveries", "h": "archaeological discoveries", "c": "It soon became clear that this was one of the greatest archaeological discoveries ever made.", "m": "phát hiện khảo cổ", "src": "Passage 1", "sub": "Archaeology & ancient texts", "e": "The tomb was one of the greatest archaeological discoveries of the century."}, {"tab": "topic", "w": "fragments", "h": "scroll fragments", "c": "Word of the find spread, and Bedouins and archaeologists eventually unearthed tens of thousands of additional scroll fragments from 10 nearby caves; together they make up between 800 and 900 manuscripts.", "m": "mảnh, mảnh vỡ", "src": "Passage 1", "sub": "Archaeology & ancient texts", "e": "Fragments of the vase were found in the soil."}, {"tab": "topic", "w": "parchment", "h": "parchment", "c": "The writing on the Dead Sea Scrolls is mostly in black or occasionally red ink, and the scrolls themselves are nearly all made of either parchment (animal skin) or an early form of paper called ‘papyrus’.", "m": "giấy da", "src": "Passage 1", "sub": "Archaeology & ancient texts", "e": "Old maps were often drawn on parchment."}, {"tab": "topic", "w": "antiquities (n)", "h": "antiquities", "c": "The teenagers took the seven scrolls to a nearby town where they were sold for a small sum to a local antiquities dealer.", "m": "cổ vật", "src": "Passage 1", "sub": "Archaeology & ancient texts", "e": "The museum displays Greek antiquities."}, {"tab": "topic", "w": "siege (n)", "h": "siege", "c": "Some scrolls are in Aramaic, the language spoken by many inhabitants of the region from the sixth century BCE to the siege of Jerusalem in 70 CE.", "m": "cuộc vây hãm", "src": "Passage 1", "sub": "Archaeology & ancient texts", "e": "The city survived a long siege."}, {"tab": "topic", "w": "sectarian (adj)", "h": "sectarian", "c": "Along with biblical texts, the scrolls include documents about sectarian regulations and religious writings that do not appear in the Old Testament.", "m": "thuộc giáo phái", "src": "Passage 1", "sub": "Archaeology & ancient texts", "e": "Sectarian rules governed daily life."}, {"tab": "topic", "w": "cache (n)", "h": "caches", "c": "One of the most intriguing manuscripts from Qumran, this is a sort of ancient treasure map that lists dozens of gold and silver caches.", "m": "nơi cất giấu, kho", "src": "Passage 1", "sub": "Archaeology & ancient texts", "e": "Police found a cache of weapons."}, {"tab": "topic", "w": "hoard (n)", "h": "hoards", "c": "None of these hoards have been recovered, possibly because the Romans pillaged Judea during the first century CE.", "m": "kho báu tích trữ", "src": "Passage 1", "sub": "Archaeology & ancient texts", "e": "A hoard of gold coins was found."}, {"tab": "topic", "w": "decipher (v)", "h": "deciphered", "c": "In 2017, researchers from the University of Haifa restored and deciphered one of the last untranslated scrolls.", "m": "giải mã", "src": "Passage 1", "sub": "Archaeology & ancient texts", "e": "Experts deciphered the ancient text."}, {"tab": "topic", "w": "genome editing", "h": "genome editing", "c": "This approach relies on the revolutionary CRISPR genome editing technique, in which changes are deliberately made to the DNA of a living cell, allowing genetic material to be added, removed or altered.", "m": "chỉnh sửa bộ gen", "src": "Passage 2", "sub": "Genetics & farming", "e": "Genome editing may help cure some diseases."}, {"tab": "topic", "w": "cultivate", "h": "cultivate it for food", "c": "It took at least 3,000 years for humans to learn how to domesticate the wild tomato and cultivate it for food.", "m": "trồng trọt", "src": "Passage 2", "sub": "Genetics & farming", "e": "Farmers here cultivate rice and maize."}, {"tab": "topic", "w": "strains", "h": "tomato strains", "c": "For instance, the tomato strains grown for supermarkets have lost much of their flavour.", "m": "giống, chủng", "src": "Passage 2", "sub": "Genetics & farming", "e": "This strain of wheat grows well in dry areas."}, {"tab": "topic", "w": "yields", "h": "yields", "c": "In this way they managed to create a strain resistant to a common disease called bacterial spot race, which can devastate yields.", "m": "sản lượng", "src": "Passage 2", "sub": "Genetics & farming", "e": "New methods have doubled rice yields."}, {"tab": "topic", "w": "edible", "h": "edible plants", "c": "‘There are 50,000 edible plants in the world, but 90 percent of our energy comes from just 15 crops.’", "m": "ăn được", "src": "Passage 2", "sub": "Genetics & farming", "e": "Not all mushrooms are edible."}, {"tab": "topic", "w": "domesticate (v)", "h": "domesticate", "c": "It took at least 3,000 years for humans to learn how to domesticate the wild tomato and cultivate it for food.", "m": "thuần hóa", "src": "Passage 2", "sub": "Genetics & farming", "e": "Humans first domesticated wheat thousands of years ago."}, {"tab": "topic", "w": "mutation (n)", "h": "mutations", "c": "Over many generations, peoples such as the Aztecs and Incas transformed the plant by selecting and breeding plants with mutations* in their genetic structure, which resulted in desirable traits such as larger fruit.", "m": "đột biến", "src": "Passage 2", "sub": "Genetics & farming", "e": "Some mutations make plants hardier."}, {"tab": "topic", "w": "trait (n)", "h": "traits", "c": "Over many generations, peoples such as the Aztecs and Incas transformed the plant by selecting and breeding plants with mutations* in their genetic structure, which resulted in desirable traits such as larger fruit.", "m": "đặc điểm, tính trạng", "src": "Passage 2", "sub": "Genetics & farming", "e": "Height is an inherited trait."}, {"tab": "topic", "w": "truss (n)", "h": "truss", "c": "For instance, they tripled the size of fruit by editing a gene called FRUIT WEIGHT, and increased the number of tomatoes per truss by editing another called MULTIFLORA.", "m": "chùm (quả)", "src": "Passage 2", "sub": "Genetics & farming", "e": "Each truss carries six tomatoes."}, {"tab": "topic", "w": "pigment (n)", "h": "pigment", "c": "While the historical domestication of tomatoes reduced levels of the red pigment lycopene – thought to have potential health benefits – the team in Brazil managed to boost it instead.", "m": "sắc tố", "src": "Passage 2", "sub": "Genetics & farming", "e": "Lycopene is the pigment that makes tomatoes red."}, {"tab": "topic", "w": "staple (adj)", "h": "staple", "c": "But it will be hard for new foods to grow so popular with farmers and consumers that they become new staple crops, he thinks.", "m": "chính, chủ yếu (lương thực)", "src": "Passage 2", "sub": "Genetics & farming", "e": "Rice is the staple food in many countries."}, {"tab": "topic", "w": "resistant (adj)", "h": "resistant", "c": "This fast-track domestication could help make the world’s food supply healthier and far more resistant to diseases, such as the rust fungus devastating wheat crops.", "m": "kháng, chống chịu", "src": "Passage 2", "sub": "Genetics & farming", "e": "The strain is resistant to disease."}, {"tab": "topic", "w": "drought (n)", "h": "drought", "c": "By choosing wild plants that are drought or heat tolerant, says Gao, we could create crops that will thrive even as the planet warms.", "m": "hạn hán", "src": "Passage 2", "sub": "Genetics & farming", "e": "Crops failed during the drought."}, {"tab": "topic", "w": "trial and error", "h": "trial and error", "c": "Setting aside such greats as Darwin and Einstein – whose monumental contributions are duly celebrated – we suggest that innovation is more a process of trial and error, where two steps forward may sometimes come with one step back, as well as one or more stops to the right or left.", "m": "thử và sai", "src": "Passage 3", "sub": "Science & innovation", "e": "I learned to cook by trial and error."}, {"tab": "topic", "w": "breakthrough", "h": "breakthrough scientific achievements", "c": "Conventional wisdom also places great weight on insight in promoting breakthrough scientific achievements, as if ideas spontaneously pop into someone’s head – fully formed and functional.", "m": "bước đột phá", "src": "Passage 3", "sub": "Science & innovation", "e": "Scientists have made a major breakthrough in cancer research."}, {"tab": "topic", "w": "Natural Selection", "h": "Law of Natural Selection", "c": "Just like Darwin’s Law of Natural Selection, the Law of Effect involves an entirely mechanical process of variation and selection, without any end objective in sight.", "m": "chọn lọc tự nhiên", "src": "Passage 3", "sub": "Science & innovation", "e": "Natural selection explains how species adapt to their environment."}, {"tab": "topic", "w": "postulate (v)", "h": "postulated", "c": "Consider one unheralded scientist: John Nicholson, a mathematical physicist working in the 1910s who postulated the existence of ‘proto-elements’ in outer space.", "m": "giả định, đưa ra giả thuyết", "src": "Passage 3", "sub": "Science & innovation", "e": "He postulated that the particle existed."}, {"tab": "topic", "w": "speculation (n)", "h": "speculations", "c": "Yet, amid his often fanciful theories and wild speculations, Nicholson also proposed a novel theory about the structure of atoms.", "m": "sự suy đoán", "src": "Passage 3", "sub": "Science & innovation", "e": "His speculations were later proved wrong."}, {"tab": "topic", "w": "cumulative (adj)", "h": "cumulative", "c": "This evolutionary view of human innovation undermines the notion of creative genius and recognizes the cumulative nature of scientific progress.", "m": "tích lũy", "src": "Passage 3", "sub": "Science & innovation", "e": "The cumulative effect was huge."}, {"tab": "general", "w": "tend (v)", "h": "tending", "c": "In late 1946 or early 1947, three Bedouin teenagers were tending their goats and sheep near the ancient settlement of Qumran, located on the northwest shore of the Dead Sea in what is now known as the West Bank.", "m": "trông nom, chăn (gia súc)", "src": "Passage 1", "sub": "B2+", "e": "He spent his days tending sheep."}, {"tab": "general", "w": "toss (v)", "h": "tossed", "c": "One of these young shepherds tossed a rock into an opening on the side of a cliff and was surprised to hear a shattering sound.", "m": "ném nhẹ, quăng", "src": "Passage 1", "sub": "B2+", "e": "She tossed the keys onto the table."}, {"tab": "general", "w": "stumble across (v)", "h": "stumbled across", "c": "He and his companions later entered the cave and stumbled across a collection of large clay jars, seven of which contained scrolls with writing on them.", "m": "tình cờ phát hiện", "src": "Passage 1", "sub": "B2+", "e": "They stumbled across an old map."}, {"tab": "general", "w": "unearth (v)", "h": "unearthed", "c": "Word of the find spread, and Bedouins and archaeologists eventually unearthed tens of thousands of additional scroll fragments from 10 nearby caves; together they make up between 800 and 900 manuscripts.", "m": "khai quật, phát hiện", "src": "Passage 1", "sub": "B2+", "e": "Archaeologists unearthed a Roman coin."}, {"tab": "general", "w": "prevailing (adj)", "h": "prevailing", "c": "According to the prevailing theory, they are the work of a population that inhabited the area until Roman troops destroyed the settlement around 70 CE.", "m": "phổ biến, đang thịnh hành", "src": "Passage 1", "sub": "B2+", "e": "The prevailing view is that the climate is changing."}, {"tab": "general", "w": "devout (adj)", "h": "devout", "c": "The area was known as Judea at that time, and the people are thought to have belonged to a group called the Essenes, a devout Jewish sect.", "m": "sùng đạo", "src": "Passage 1", "sub": "B2+", "e": "He was a devout believer."}, {"tab": "general", "w": "chisel (v)", "h": "chiselled", "c": "Known as the Copper Scroll, this curious document features letters chiselled onto metal – perhaps, as some have theorized, to better withstand the passage of time.", "m": "đục, chạm khắc", "src": "Passage 1", "sub": "B2+", "e": "Words were chiselled into the stone."}, {"tab": "general", "w": "withstand (v)", "h": "withstand", "c": "Known as the Copper Scroll, this curious document features letters chiselled onto metal – perhaps, as some have theorized, to better withstand the passage of time.", "m": "chịu đựng, chống chọi", "src": "Passage 1", "sub": "B2+", "e": "The walls can withstand strong winds."}, {"tab": "general", "w": "intriguing (adj)", "h": "intriguing", "c": "One of the most intriguing manuscripts from Qumran, this is a sort of ancient treasure map that lists dozens of gold and silver caches.", "m": "hấp dẫn, gợi tò mò", "src": "Passage 1", "sub": "B2+", "e": "It was an intriguing discovery."}, {"tab": "general", "w": "pillage (v)", "h": "pillaged", "c": "None of these hoards have been recovered, possibly because the Romans pillaged Judea during the first century CE.", "m": "cướp phá", "src": "Passage 1", "sub": "B2+", "e": "Invaders pillaged the villages."}, {"tab": "general", "w": "boost (v)", "h": "boost", "c": "While the historical domestication of tomatoes reduced levels of the red pigment lycopene – thought to have potential health benefits – the team in Brazil managed to boost it instead.", "m": "tăng cường", "src": "Passage 2", "sub": "B2+", "e": "The new diet boosted his energy."}, {"tab": "general", "w": "aromatic (adj)", "h": "aromatic", "c": "And very aromatic.’", "m": "thơm", "src": "Passage 2", "sub": "B2+", "e": "The herbs are very aromatic."}, {"tab": "general", "w": "sprawling (adj)", "h": "sprawling", "c": "Groundcherries are already sold to a limited extent in the US but they are hard to produce because the plant has a sprawling growth habit and the small fruits fall off the branches when ripe.", "m": "mọc lan rộng", "src": "Passage 2", "sub": "B2+", "e": "A sprawling vine covered the wall."}, {"tab": "general", "w": "ripe (adj)", "h": "ripe", "c": "Groundcherries are already sold to a limited extent in the US but they are hard to produce because the plant has a sprawling growth habit and the small fruits fall off the branches when ripe.", "m": "chín", "src": "Passage 2", "sub": "B2+", "e": "Pick the fruit when it is ripe."}, {"tab": "general", "w": "obscure (adj)", "h": "obscure", "c": "This approach could boost the use of many obscure plants, says Jonathan Jones of the Sainsbury Lab in the UK.", "m": "ít người biết đến", "src": "Passage 2", "sub": "B2+", "e": "The plant is obscure and rarely eaten."}, {"tab": "general", "w": "catapult (v)", "h": "catapulted", "c": "The three teams already have their eye on other plants that could be ‘catapulted into the mainstream’, including foxtail, oat-grass and cowpea.", "m": "phóng, đẩy vọt lên", "src": "Passage 2", "sub": "B2+", "e": "The film catapulted her to fame."}, {"tab": "general", "w": "tolerant (adj)", "h": "tolerant", "c": "They also created another strain that is more salt tolerant – and has higher levels of vitamin C.", "m": "chịu được", "src": "Passage 2", "sub": "B2+", "e": "Cacti are drought tolerant."}, {"tab": "general", "w": "devastate (v)", "h": "devastating", "c": "This fast-track domestication could help make the world’s food supply healthier and far more resistant to diseases, such as the rust fungus devastating wheat crops.", "m": "tàn phá", "src": "Passage 2", "sub": "B2+", "e": "A fungus is devastating the crops."}, {"tab": "general", "w": "revolutionary (adj)", "h": "revolutionary", "c": "This approach relies on the revolutionary CRISPR genome editing technique, in which changes are deliberately made to the DNA of a living cell, allowing genetic material to be added, removed or altered.", "m": "mang tính cách mạng", "src": "Passage 2", "sub": "B2+", "e": "It is a revolutionary technique."}, {"tab": "general", "w": "disregard (v)", "h": "disregards", "c": "Our view of such unique contributions to science often disregards the person’s prior experience and the efforts of their lesser-known predecessors.", "m": "coi nhẹ, bỏ qua", "src": "Passage 3", "sub": "B2+", "e": "The theory disregards important evidence."}, {"tab": "general", "w": "spontaneously (adv)", "h": "spontaneously", "c": "Conventional wisdom also places great weight on insight in promoting breakthrough scientific achievements, as if ideas spontaneously pop into someone’s head – fully formed and functional.", "m": "một cách tự phát", "src": "Passage 3", "sub": "B2+", "e": "The idea arose spontaneously."}, {"tab": "general", "w": "noteworthy (adj)", "h": "noteworthy", "c": "These successes are all the more noteworthy given the fact that Nicholson was wrong about the presence of proto-elements: they do not actually exist.", "m": "đáng chú ý", "src": "Passage 3", "sub": "B2+", "e": "It was a noteworthy achievement."}, {"tab": "general", "w": "fanciful (adj)", "h": "fanciful", "c": "Yet, amid his often fanciful theories and wild speculations, Nicholson also proposed a novel theory about the structure of atoms.", "m": "viển vông", "src": "Passage 3", "sub": "B2+", "e": "They dismissed it as a fanciful idea."}, {"tab": "general", "w": "undermine (v)", "h": "undermines", "c": "This evolutionary view of human innovation undermines the notion of creative genius and recognizes the cumulative nature of scientific progress.", "m": "làm suy yếu", "src": "Passage 3", "sub": "B2+", "e": "This evidence undermines the theory."}, {"tab": "general", "w": "arbitrary (adj)", "h": "arbitrary", "c": "In the same way, random, arbitrary or accidental mutations of ideas may help pave the way for advances in science.", "m": "tùy tiện, ngẫu nhiên", "src": "Passage 3", "sub": "B2+", "e": "The choice seemed arbitrary."}, {"tab": "general", "w": "confer (v)", "h": "confer", "c": "The so-called ‘acey-deucy’ stirrup placement, in which the rider’s foot in his left stirrup is placed as much as 25 centimeters lower than the right, is believed to confer important speed advantages when turning on oval tracks.", "m": "ban cho, mang lại", "src": "Passage 3", "sub": "B2+", "e": "The change confers a clear advantage."}, {"tab": "general", "w": "shrewd (adj)", "h": "shrewd", "c": "Had Westrope conducted methodical investigations or examined extensive film records in a shrewd plan to outrun his rivals?", "m": "khôn ngoan, sắc sảo", "src": "Passage 3", "sub": "B2+", "e": "She made a shrewd investment."}, {"tab": "general", "w": "serendipity (n)", "h": "serendipity", "c": "Plenty of other stories show that fresh advances can arise from error, misadventure, and also pure serendipity – a happy accident.", "m": "sự tình cờ may mắn", "src": "Passage 3", "sub": "B2+", "e": "Finding the cure was pure serendipity."}, {"tab": "general", "w": "banal (adj)", "h": "banal", "c": "Far more banal and mechanical forces may be at work; forces that are fundamentally connected to the laws of science.", "m": "tầm thường, nhàm chán", "src": "Passage 3", "sub": "B2+", "e": "The plot was banal."}, {"tab": "general", "w": "invoke (v)", "h": "invoked", "c": "The notions of insight, creativity and genius are often invoked, but they remain vague and of doubtful scientific utility, especially when one considers the diverse and enduring contributions of individuals such as Plato, Leonardo da Vinci, Shakespeare, Beethoven, Galileo, Newton, Kepler, Curie, Pasteur and Edison.", "m": "viện dẫn", "src": "Passage 3", "sub": "B2+", "e": "The idea is often invoked in debates."}, {"tab": "general", "w": "provenance (n)", "h": "provenance", "c": "In particular, the provenance of the raw material on which the Law of Effect operates is not as clearly known as that of the genetic mutations on which the Law of Natural Selection operates.", "m": "nguồn gốc", "src": "Passage 3", "sub": "B2+", "e": "The provenance of the painting is unknown."}, {"tab": "general", "w": "refrain (v)", "h": "refrain", "c": "This simple law holds that organisms tend to repeat successful behaviors and to refrain from performing unsuccessful ones.", "m": "kiềm chế, tránh làm", "src": "Passage 3", "sub": "B2+", "e": "Please refrain from smoking."}, {"tab": "general", "w": "naïve (adj)", "h": "naïve", "c": "The time seems right for abandoning the naïve notion of intelligent design and genius, and for scientifically exploring the true origins of creative behavior.", "m": "ngây thơ, đơn giản", "src": "Passage 3", "sub": "B2+", "e": "It is naïve to think so."}, {"tab": "structure", "w": "eventually", "h": "eventually unearthed", "c": "Word of the find spread, and Bedouins and archaeologists eventually unearthed tens of thousands of additional scroll fragments from 10 nearby caves; together they make up between 800 and 900 manuscripts.", "m": "cuối cùng (sau một thời gian)", "src": "Passage 1", "sub": "Linking", "e": "We eventually found the hotel after an hour."}, {"tab": "structure", "w": "According to", "h": "According to the prevailing theory", "c": "According to the prevailing theory, they are the work of a population that inhabited the area until Roman troops destroyed the settlement around 70 CE.", "m": "theo như", "src": "Passage 1", "sub": "Linking", "e": "According to the forecast, it will rain tomorrow."}, {"tab": "structure", "w": "In addition", "h": "In addition, several texts", "c": "In addition, several texts feature translations of the Hebrew Bible into Greek.", "m": "thêm vào đó", "src": "Passage 1", "sub": "Linking", "e": "The job is well paid. In addition, it offers flexible hours."}, {"tab": "structure", "w": "Along with", "h": "Along with biblical texts", "c": "Along with biblical texts, the scrolls include documents about sectarian regulations and religious writings that do not appear in the Old Testament.", "m": "cùng với", "src": "Passage 1", "sub": "Linking", "e": "Along with his job, he studies at night."}, {"tab": "structure", "w": "Fortunately", "h": "Fortunately, Israeli archaeologist", "c": "Fortunately, Israeli archaeologist and statesman Yigael Yadin negotiated their purchase and brought the scrolls back to Jerusalem, where they remain to this day.", "m": "may mắn thay", "src": "Passage 1", "sub": "Linking", "e": "Fortunately, no one was hurt in the accident."}, {"tab": "structure", "w": "seven of which", "h": "seven of which contained scrolls", "c": "He and his companions later entered the cave and stumbled across a collection of large clay jars, seven of which contained scrolls with writing on them.", "m": "số lượng + of which: mệnh đề quan hệ chỉ một phần", "src": "Passage 1", "sub": "Grammar", "e": "He has three cars, two of which are electric."}, {"tab": "structure", "w": "are thought to have belonged to", "h": "are thought to have belonged to", "c": "The area was known as Judea at that time, and the people are thought to have belonged to a group called the Essenes, a devout Jewish sect.", "m": "bị động tường thuật + to have V3: được cho là đã…", "src": "Passage 1", "sub": "Grammar", "e": "The castle is thought to have been built in 1200."}, {"tab": "structure", "w": "fall out of use", "h": "fallen out of use", "c": "The majority of the texts on the Dead Sea Scrolls are in Hebrew, with some fragments written in an ancient version of its alphabet thought to have fallen out of use in the fifth century BCE.", "m": "fall out of use: không còn được dùng", "src": "Passage 1", "sub": "Grammar", "e": "Many old words have fallen out of use."}, {"tab": "structure", "w": "None of + N + V", "h": "None of these hoards have been recovered", "c": "None of these hoards have been recovered, possibly because the Romans pillaged Judea during the first century CE.", "m": "None of …: không cái nào trong số…", "src": "Passage 1", "sub": "Grammar", "e": "None of my friends have seen the film."}, {"tab": "structure", "w": "to this day", "h": "where they remain to this day", "c": "Fortunately, Israeli archaeologist and statesman Yigael Yadin negotiated their purchase and brought the scrolls back to Jerusalem, where they remain to this day.", "m": "cho đến tận ngày nay", "src": "Passage 1", "sub": "Grammar", "e": "The mystery remains unsolved to this day."}, {"tab": "structure", "w": "In fact", "h": "In fact, a third team", "c": "In fact, a third team in the US has already begun to do this with a relative of the tomato called the groundcherry.", "m": "thực tế là (nhấn mạnh)", "src": "Passage 2", "sub": "Linking", "e": "He isn't lazy. In fact, he works harder than anyone."}, {"tab": "structure", "w": "For instance", "h": "For instance, the tomato strains", "c": "For instance, the tomato strains grown for supermarkets have lost much of their flavour.", "m": "ví dụ", "src": "Passage 2", "sub": "Linking", "e": "Some fruits are rich in vitamin C – oranges, for instance."}, {"tab": "structure", "w": "While", "h": "While the historical domestication", "c": "While the historical domestication of tomatoes reduced levels of the red pigment lycopene – thought to have potential health benefits – the team in Brazil managed to boost it instead.", "m": "trong khi (đối lập)", "src": "Passage 2", "sub": "Linking", "e": "While some people love winter, others hate it."}, {"tab": "structure", "w": "Meanwhile", "h": "Meanwhile, Joyce Van Eck", "c": "Meanwhile, Joyce Van Eck at the Boyce Thompson Institute in New York state decided to use the same approach to domesticate the groundcherry or goldenberry (Physalis pruinosa) for the first time.", "m": "trong khi đó", "src": "Passage 2", "sub": "Linking", "e": "I cooked dinner. Meanwhile, my brother set the table."}, {"tab": "structure", "w": "It took + time + for sb + to V", "h": "It took at least 3,000 years for humans to learn", "c": "It took at least 3,000 years for humans to learn how to domesticate the wild tomato and cultivate it for food.", "m": "It takes + thời gian + for sb + to V: mất bao lâu để", "src": "Passage 2", "sub": "Grammar", "e": "It took me two years to learn to drive."}, {"tab": "structure", "w": "not only … but also …", "h": "could not only improve existing crops, but could also be used", "c": "The technique could not only improve existing crops, but could also be used to turn thousands of wild plants into useful and appealing foods.", "m": "not only … but also: không những … mà còn", "src": "Passage 2", "sub": "Grammar", "e": "She is not only clever but also kind."}, {"tab": "structure", "w": "make + O + adj", "h": "has made the process so easy", "c": "But Kudla didn’t want to reveal which species were in his team’s sights, because CRISPR has made the process so easy.", "m": "make + O + adj: làm cho cái gì trở nên…", "src": "Passage 2", "sub": "Grammar", "e": "The rain made the roads dangerous."}, {"tab": "structure", "w": "However", "h": "However, we believe", "c": "However, we believe that it largely misrepresents the real nature of scientific discovery, as well as that of creativity and innovation in many other realms of human endeavor.", "m": "tuy nhiên", "src": "Passage 3", "sub": "Linking", "e": "The plan is good. However, it is too expensive."}, {"tab": "structure", "w": "as well as", "h": "as well as that of creativity", "c": "However, we believe that it largely misrepresents the real nature of scientific discovery, as well as that of creativity and innovation in many other realms of human endeavor.", "m": "cũng như, cùng với", "src": "Passage 3", "sub": "Linking", "e": "She speaks French as well as English."}, {"tab": "structure", "w": "Yet", "h": "Yet, amid his often fanciful theories", "c": "Yet, amid his often fanciful theories and wild speculations, Nicholson also proposed a novel theory about the structure of atoms.", "m": "tuy vậy, thế nhưng", "src": "Passage 3", "sub": "Linking", "e": "The plan was risky. Yet it worked."}, {"tab": "structure", "w": "In the same way", "h": "In the same way, random", "c": "In the same way, random, arbitrary or accidental mutations of ideas may help pave the way for advances in science.", "m": "tương tự như vậy", "src": "Passage 3", "sub": "Linking", "e": "Plants need water; in the same way, people need rest."}, {"tab": "structure", "w": "In particular", "h": "In particular, the provenance", "c": "In particular, the provenance of the raw material on which the Law of Effect operates is not as clearly known as that of the genetic mutations on which the Law of Natural Selection operates.", "m": "đặc biệt là", "src": "Passage 3", "sub": "Linking", "e": "I love tropical fruit, in particular mangoes."}, {"tab": "structure", "w": "Had + S + V3 …?", "h": "Had Westrope conducted methodical investigations", "c": "Had Westrope conducted methodical investigations or examined extensive film records in a shrewd plan to outrun his rivals?", "m": "câu hỏi quá khứ hoàn thành: đã từng … trước đó chưa?", "src": "Passage 3", "sub": "Grammar", "e": "Had you ever been abroad before that trip?"}, {"tab": "structure", "w": "leave sb + adj", "h": "left him unable to fully bend", "c": "He suffered a leg injury, which left him unable to fully bend his left knee.", "m": "leave sb + adj: khiến ai rơi vào tình trạng…", "src": "Passage 3", "sub": "Grammar", "e": "The accident left him unable to walk."}, {"tab": "structure", "w": "give (the) lie to", "h": "give lie to the claim", "c": "Such examples give lie to the claim that ingenious, designing minds are responsible for human creativity and invention.", "m": "give (the) lie to sth: chứng minh điều gì là sai", "src": "Passage 3", "sub": "Grammar", "e": "Her success gives the lie to the idea that girls are bad at maths."}, {"tab": "structure", "w": "tend to V / refrain from V-ing", "h": "tend to repeat successful behaviors and to refrain from performing", "c": "This simple law holds that organisms tend to repeat successful behaviors and to refrain from performing unsuccessful ones.", "m": "tend to V: có xu hướng; refrain from V-ing: tránh làm", "src": "Passage 3", "sub": "Grammar", "e": "People tend to eat more in winter."}, {"tab": "structure", "w": "pave the way for", "h": "pave the way for advances", "c": "In the same way, random, arbitrary or accidental mutations of ideas may help pave the way for advances in science.", "m": "pave the way for: mở đường cho", "src": "Passage 3", "sub": "Grammar", "e": "The invention paved the way for modern computers."}, {"tab": "structure", "w": "If + S + V, then …", "h": "If mutations prove beneficial, then", "c": "If mutations prove beneficial, then the animal or the scientific theory will continue to thrive and perhaps reproduce.", "m": "câu điều kiện loại 1 (nhấn mạnh bằng then)", "src": "Passage 3", "sub": "Grammar", "e": "If you practise every day, then you will improve quickly."}], "title": "C17 T2 Reading", "key": "C17T2R"};</script>
+<script>/* Level Up — Sổ từ vựng (shared by Listening + Reading review). window.LUNotebook(cfg) */
+(function(){
+ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function markCtx(c,h){
+  var out=esc(c); if(!h) return out;
+  String(h).split(/\s*…\s*/).forEach(function(p){
+   p=p.replace(/^[(\s]+|[)\s]+$/g,''); if(p.length<2) return;
+   var ep=esc(p), low=out.toLowerCase(), i=low.indexOf(ep.toLowerCase());
+   if(i<0 && /s$/.test(p)) { ep=esc(p.replace(/s$/,'')); i=low.indexOf(ep.toLowerCase()); }
+   if(i>=0) out=out.slice(0,i)+'<mark>'+out.slice(i,i+ep.length)+'</mark>'+out.slice(i+ep.length);
+  });
+  return out;
+ }
+ window.LUNotebook=function(cfg){
+  var known={}; try{known=JSON.parse(localStorage.getItem(cfg.storeKey)||'{}')||{};}catch(e){known={};}
+  function save(){try{localStorage.setItem(cfg.storeKey,JSON.stringify(known));}catch(e){}}
+  var st={tab:cfg.tabs[0][0],part:'all',all:false,open:{}};
+  var fab=document.createElement('button'); fab.type='button'; fab.className='nb-fab'; fab.hidden=true;
+  fab.innerHTML='<span class="nb-fab-ic">📒</span><span class="nb-fab-t">Sổ từ vựng</span>';
+  var ov=document.createElement('div'); ov.className='nb-ov'; ov.hidden=true;
+  ov.innerHTML='<div class="nb-box" role="dialog" aria-modal="true" aria-label="Sổ từ vựng">'+
+   '<div class="nb-head"><div><div class="nb-title">'+esc(cfg.title)+'</div><div class="nb-sub">'+esc(cfg.sub||'')+'</div></div>'+
+   '<div class="nb-count"></div><button type="button" class="nb-close" aria-label="Close">×</button></div>'+
+   '<div class="nb-tabs"></div><div class="nb-tools"><div class="nb-parts"></div>'+
+   '<label class="nb-all"><input type="checkbox"> Show all meanings</label></div><div class="nb-list"></div></div>';
+  document.body.appendChild(fab); document.body.appendChild(ov);
+  var $=function(s){return ov.querySelector(s);};
+  var tabsEl=$('.nb-tabs'),partsEl=$('.nb-parts'),list=$('.nb-list');
+  tabsEl.innerHTML=cfg.tabs.map(function(t){return '<button type="button" class="nb-tab" data-t="'+t[0]+'">'+esc(t[1])+' <span class="nb-n"></span></button>';}).join('');
+  partsEl.innerHTML=['all'].concat(cfg.parts).map(function(p){return '<button type="button" class="nb-pt" data-p="'+esc(p)+'">'+(p==='all'?'All':esc(p))+'</button>';}).join('');
+  function keyOf(it){return it.tab+'|'+it.w;}
+  function render(){
+   tabsEl.querySelectorAll('.nb-tab').forEach(function(b){
+    var t=b.dataset.t, n=cfg.items.filter(function(i){return i.tab===t;});
+    b.classList.toggle('on',t===st.tab);
+    b.querySelector('.nb-n').textContent=n.filter(function(i){return known[keyOf(i)];}).length+'/'+n.length;
+   });
+   partsEl.querySelectorAll('.nb-pt').forEach(function(b){b.classList.toggle('on',b.dataset.p===st.part);});
+   var rows=cfg.items.map(function(it,i){return [it,i];}).filter(function(x){return x[0].tab===st.tab&&(st.part==='all'||x[0].src===st.part);});
+   var tot=cfg.items.length, k=cfg.items.filter(function(i){return known[keyOf(i)];}).length;
+   $('.nb-count').innerHTML='Đã thuộc <b>'+k+'</b>/'+tot;
+   if(!rows.length){list.innerHTML='<p class="nb-empty">Không có mục nào ở phần này.</p>';return;}
+   list.innerHTML=rows.map(function(x){
+    var it=x[0],i=x[1],kn=!!known[keyOf(it)],shown=st.all||st.open[i];
+    return '<div class="nb-card'+(kn?' is-known':'')+'" data-i="'+i+'">'+
+     '<div class="nb-top"><span class="nb-w">'+esc(it.w)+'</span>'+
+     '<span class="nb-meta">'+esc(it.src)+(it.sub?' · '+esc(it.sub):'')+'</span>'+
+     '<button type="button" class="nb-known" title="Đánh dấu đã thuộc">'+(kn?'✓ Đã thuộc':'○ Chưa thuộc')+'</button></div>'+
+     '<div class="nb-row"><span class="nb-lbl">Context</span><span class="nb-ctx">'+markCtx(it.c,it.h||it.w)+
+      (it.s!=null&&cfg.play?' <button type="button" class="nb-play" title="Nghe câu này">▶</button>':'')+'</span></div>'+
+     (it.e?'<div class="nb-row"><span class="nb-lbl">Example</span><span class="nb-ex">'+esc(it.e)+'</span></div>':'')+
+     '<div class="nb-row"><span class="nb-lbl"></span><span><button type="button" class="nb-mbtn'+(shown?' on':'')+'">Meaning</button>'+
+      '<span class="nb-m"'+(shown?'':' hidden')+'>'+esc(it.m)+'</span></span></div></div>';
+   }).join('');
+  }
+  tabsEl.addEventListener('click',function(e){var b=e.target.closest('.nb-tab');if(!b)return;st.tab=b.dataset.t;render();list.scrollTop=0;});
+  partsEl.addEventListener('click',function(e){var b=e.target.closest('.nb-pt');if(!b)return;st.part=b.dataset.p;render();list.scrollTop=0;});
+  $('.nb-all input').addEventListener('change',function(e){st.all=e.target.checked;render();});
+  list.addEventListener('click',function(e){
+   var card=e.target.closest('.nb-card');if(!card)return;var i=+card.dataset.i,it=cfg.items[i];
+   if(e.target.closest('.nb-mbtn')){st.open[i]=!st.open[i];var m=card.querySelector('.nb-m');m.hidden=!(st.all||st.open[i]);e.target.closest('.nb-mbtn').classList.toggle('on',!m.hidden);}
+   else if(e.target.closest('.nb-known')){var k=keyOf(it);if(known[k])delete known[k];else known[k]=1;save();render();}
+   else if(e.target.closest('.nb-play')&&cfg.play){cfg.play(it,e.target.closest('.nb-play'));}
+  });
+  function open(){ov.hidden=false;document.documentElement.classList.add('nb-lock');render();}
+  function close(){ov.hidden=true;document.documentElement.classList.remove('nb-lock');if(cfg.onClose)cfg.onClose();}
+  fab.addEventListener('click',open);
+  $('.nb-close').addEventListener('click',close);
+  ov.addEventListener('click',function(e){if(e.target===ov)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)close();});
+  return {show:function(){fab.hidden=false;},open:open,close:close};
+ };
+})();
+</script>
+<script>/* Level Up — Reading self-correction: vùng thông tin (box) per question + Sổ từ vựng (review only) */
+(function(){
+ var D=window.__RZ_DATA__; if(!D) return;
+ var active=false, cur=null, boxes=[];
+ function norm(s){return String(s||'').replace(/\s+/g,' ').trim();}
+ function paraText(p){
+  var t='',w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT,null),n;
+  while((n=w.nextNode())){ if(n.parentElement&&n.parentElement.closest('.para-label,.rz-chip')) continue; t+=n.nodeValue; }
+  return t;
+ }
+ function findPara(b,key){
+  var block=document.getElementById('passage-block-'+b); if(!block) return null;
+  var ps=block.querySelectorAll('p'); for(var i=0;i<ps.length;i++){ if(norm(paraText(ps[i])).indexOf(key)===0) return ps[i]; }
+  return null;
+ }
+ function rangeFor(p,s,e){
+  var w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT,null),n,pos=0,r=document.createRange(),st=false;
+  while((n=w.nextNode())){
+   if(n.parentElement&&n.parentElement.closest('.para-label,.rz-chip')) continue;
+   var L=n.nodeValue.length;
+   if(!st&&s<pos+L){ r.setStart(n,Math.max(0,s-pos)); st=true; }
+   if(st&&e<=pos+L){ r.setEnd(n,Math.max(0,e-pos)); return r; }
+   pos+=L;
+  }
+  if(st){ r.setEndAfter(p.lastChild); return r; }
+  return null;
+ }
+ function clear(){
+  boxes.forEach(function(b){ b.remove(); }); boxes=[];
+  document.querySelectorAll('.rz-qactive').forEach(function(el){ el.classList.remove('rz-qactive'); });
+  cur=null;
+ }
+ function draw(q){
+  boxes.forEach(function(b){ b.remove(); }); boxes=[];
+  var zs=D.q[q]; if(!zs) return;
+  zs.forEach(function(z,i){
+   var block=document.getElementById('passage-block-'+z.b), p=findPara(z.b,z.k); if(!block||!p) return;
+   var r=rangeFor(p,z.s,z.e); if(!r) return;
+   var rects=[].slice.call(r.getClientRects()).filter(function(x){return x.width>1&&x.height>1;}); if(!rects.length) return;
+   var l=1e9,t=1e9,rr=-1e9,bb=-1e9; rects.forEach(function(x){ l=Math.min(l,x.left); t=Math.min(t,x.top); rr=Math.max(rr,x.right); bb=Math.max(bb,x.bottom); });
+   var pr=p.getBoundingClientRect(); l=Math.max(l,pr.left); rr=Math.min(Math.max(rr,l+40),pr.right);
+   if(getComputedStyle(block).position==='static') block.style.position='relative';
+   var br=block.getBoundingClientRect(), pad=8;
+   var box=document.createElement('div'); box.className='rz-box';
+   box.style.left=(l-br.left-pad)+'px'; box.style.top=(t-br.top-pad)+'px';
+   box.style.width=(rr-l+pad*2)+'px'; box.style.height=(bb-t+pad*2)+'px';
+   box.innerHTML='<span class="rz-tag">'+D.label[q]+(zs.length>1?' · '+(i+1):'')+'</span>';
+   block.appendChild(box); boxes.push(box);
+  });
+ }
+ function show(q,fromNav){
+  q=String(q); var key=D.alias[q]||q;
+  if(cur===key&&!fromNav){ clear(); return; }
+  clear(); cur=key;
+  var zs=D.q[key]; if(!zs||!zs.length) return;
+  var tab=document.querySelector('.passage-tab[data-passage="'+zs[0].b+'"]');
+  var blk=document.getElementById('passage-block-'+zs[0].b);
+  if(tab&&blk&&!blk.classList.contains('active')) tab.click();
+  (D.wrap[key]||[]).forEach(function(id){ var el=document.getElementById(id); if(el) el.classList.add('rz-qactive'); });
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+   draw(key);
+   if(boxes[0]) boxes[0].scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
+  }); });
+ }
+ function qFromEl(el){
+  var chip=el.closest('.rz-chip'); if(chip) return chip.dataset.q;
+  var nav=el.closest('[id^="nav-btn-"]'); if(nav) return {nav:nav.id.replace('nav-btn-','')};
+  var wrap=el.closest('[id^="qwrap-"]'); if(wrap&&wrap.closest('.questions-pane,#questions,.question-group')) return wrap.id.replace('qwrap-','').split('-')[0];
+  return null;
+ }
+ document.addEventListener('click',function(e){
+  if(!active) return; if(e.target.closest('.nb-ov,.nb-fab')) return;
+  var r=qFromEl(e.target); if(r==null) return;
+  if(typeof r==='object') show(r.nav,true); else show(r,false);
+ },true);
+ document.addEventListener('keydown',function(e){ if(active&&e.key==='Escape') clear(); });
+ var rt=null; window.addEventListener('resize',function(){ if(!cur) return; clearTimeout(rt); rt=setTimeout(function(){ draw(cur); },120); });
+ document.addEventListener('click',function(e){ if(!active||!cur) return; if(e.target.closest('.passage-tab')){ var k=cur; setTimeout(function(){ if(cur===k) draw(k); },60); } });
+ function addChips(){
+  Object.keys(D.label).forEach(function(q){
+   var key=D.alias[q]||q, id=(D.wrap[key]||[])[0]; if(!id||q!==key) return;
+   var w=document.getElementById(id); if(!w||w.querySelector('.rz-chip')) return;
+   var anchor=w.querySelector('.q-number')||w.querySelector('strong')||w.querySelector('.q-text');
+   var c=document.createElement('button'); c.type='button'; c.className='rz-chip'; c.dataset.q=q; c.title='Xem vùng chứa thông tin';
+   c.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg>';
+   if(anchor) anchor.insertAdjacentElement('afterend',c); else w.insertBefore(c,w.firstChild);
+  });
+  var qp=document.querySelector('.questions-pane');
+  if(qp&&!qp.querySelector('.rz-hint')){
+   var h=document.createElement('div'); h.className='rz-hint';
+   h.innerHTML='<b>Tự chữa bài:</b> bấm vào một câu hỏi (hoặc nút <span class="rz-chip rz-chip-demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg></span>) để hiện <b>hộp vùng thông tin</b> chứa đáp án trong bài đọc, rồi tự tìm câu trả lời trong hộp. Bấm lại để ẩn.'+
+    '<button type="button" class="rz-hint-x" aria-label="Đóng">×</button>';
+   qp.insertBefore(h,qp.firstChild);
+   h.querySelector('.rz-hint-x').addEventListener('click',function(e){ e.stopPropagation(); h.remove(); });
+  }
+ }
+ function activate(){
+  if(active) return; active=true; document.body.classList.add('rz-review');
+  addChips();
+  if(window.LUNotebook&&D.vocab){
+   window.LUNotebook({title:'Sổ từ vựng — '+D.title,sub:'Từ vựng đầy đủ của bài đọc · ngữ cảnh + ví dụ + nghĩa',
+    tabs:[['topic','Topic-specific'],['general','Common vocab'],['structure','Advanced structures']],
+    parts:['Passage 1','Passage 2','Passage 3'],items:D.vocab,storeKey:'lu_nb_'+D.key}).show();
+  }
+ }
+ // Bật khi: (1) đăng nhập lại → Xem lại bài (review-banner hiện), hoặc (2) vừa nộp bài xong (ô điểm hiện + đã chấm đúng/sai).
+ function vis(id){ var e=document.getElementById(id); return !!(e&&e.style.display&&e.style.display!=='none'); }
+ function graded(){ return !!document.querySelector('[id^="nav-btn-"].correct,[id^="nav-btn-"].incorrect'); }
+ function check(){ if(vis('review-banner')||(vis('score-summary-block')&&graded())) activate(); }
+ ['review-banner','score-summary-block'].forEach(function(id){ var e=document.getElementById(id); if(e) new MutationObserver(check).observe(e,{attributes:true,attributeFilter:['style']}); });
+ var ng=document.querySelector('[id^="nav-btn-"]'); if(ng&&ng.parentElement) new MutationObserver(check).observe(ng.parentElement,{attributes:true,subtree:true,attributeFilter:['class']});
+ check();
+})();
+</script>
+
 </body>
 </html>
