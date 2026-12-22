@@ -955,7 +955,7 @@
           <li>Bài Reading có thời gian làm bài <strong>60 phút</strong>.</li>
           <li>Mỗi bài chỉ được <strong>làm và nộp một lần</strong>.</li>
           <li>Hãy kiểm tra kỹ <strong>họ tên và dấu tiếng Việt</strong> trước khi bắt đầu.</li>
-          <li>Nếu bạn đã làm bài trước đó và muốn xem lại, hãy nhập <strong>đúng họ tên và Chu kỳ đã sử dụng khi làm bài</strong> rồi chọn <strong>"Xem lại bài đã làm"</strong>.</li>
+          <li>Nếu bạn đã làm bài trước đó và muốn xem lại, hãy nhập <strong>đúng họ tên đã sử dụng khi làm bài</strong> rồi chọn <strong>"Xem lại bài đã làm"</strong>.</li>
         </ul>
       </div>
 
@@ -973,9 +973,7 @@
       <div class="field">
         <label for="student-name">Họ và tên</label>
         <input type="text" id="student-name" placeholder="Nhập đầy đủ họ và tên có dấu tiếng Việt" autocomplete="off">
-        <label for="cycle-id" style="margin-top: 12px;">Chu kỳ ôn thi</label>
-        <select id="cycle-id"><option value="" disabled selected>Chọn chu kỳ của bạn</option><option value="CYCLE-01">CYCLE-01</option><option value="CYCLE-02">CYCLE-02</option></select>
-        <div class="field-hint">Chọn CYCLE-01 hoặc CYCLE-02</div>
+        <select id="cycle-id" hidden style="display:none" aria-hidden="true"><option value="CYCLE-01" selected>CYCLE-01</option><option value="CYCLE-02">CYCLE-02</option></select>
         <div class="field-error" id="name-error"></div>
       </div>
       <button class="btn-primary" id="name-continue-btn">Tiếp tục</button>
@@ -983,7 +981,7 @@
 
     <!-- Bước B: xác nhận họ tên -->
     <div id="entry-step-confirm" class="hidden">
-      <p class="instructions">Bạn chắc chắn đã điền đúng họ tên (đầy đủ dấu tiếng Việt) và Chu kỳ ôn thi chưa?</p>
+      <p class="instructions">Bạn chắc chắn đã điền đúng họ tên (đầy đủ dấu tiếng Việt) chưa?</p>
       <div class="confirm-name-box" id="confirm-name-box"></div>
       <label class="checkbox-row">
         <input type="checkbox" id="confirm-checkbox">
@@ -1599,7 +1597,7 @@
 
   function findAttemptsFor(testId, normalizedName, cycleId) {
     return loadAllAttempts().filter(function (a) {
-      return a.testId === testId && a.normalizedStudentName === normalizedName && (a.cycleId || "") === (cycleId || "");
+      return a.testId === testId && a.normalizedStudentName === normalizedName;
     }).sort(function (a, b) {
       return new Date(a.submittedAt) - new Date(b.submittedAt);
     });
@@ -1662,8 +1660,6 @@
     confirmStrong.textContent = result.normalized;
     els.confirmNameBox.appendChild(confirmStrong);
     if (cycleValue) {
-      els.confirmNameBox.appendChild(document.createElement("br"));
-      els.confirmNameBox.appendChild(document.createTextNode("Chu kỳ ôn thi: " + cycleValue));
     }
     els.confirmCheckbox.checked = false;
     els.confirmContinueBtn.disabled = true;
@@ -1814,7 +1810,7 @@
   function handleStartClick() {
     if (els.startBtn.disabled) return;
     state.mode = "live";
-    els.headerStudentName.textContent = "Học viên: " + state.studentName + (state.cycleId ? " · " + state.cycleId : "");
+    els.headerStudentName.textContent = "Học viên: " + state.studentName + "";
 
     els.startScreen.style.display = "none";
     els.testScreen.style.display = "flex";
@@ -1917,7 +1913,7 @@
     var results = calculateResults();
     applyReviewAnnotations(results);
 
-    els.headerStudentName.textContent = "Học viên: " + attempt.studentName + (attempt.cycleId ? " · " + attempt.cycleId : "");
+    els.headerStudentName.textContent = "Học viên: " + attempt.studentName + "";
     els.timerBlock.style.display = "none";
     els.submitBtn.style.display = "none";
     els.reviewBanner.style.display = "inline-block";
@@ -2561,7 +2557,7 @@
   }
 
   function renderResultBox(results, elapsedSeconds) {
-    els.resStudent.textContent = "Học viên: " + state.studentName + (state.cycleId ? " · " + state.cycleId : "");
+    els.resStudent.textContent = "Học viên: " + state.studentName + "";
     els.resScore.textContent = results.score + " / " + TOTAL_QUESTIONS;
     els.resBand.textContent = readingBand(results.score).toFixed(1);
     els.resWrong.textContent = String(TOTAL_QUESTIONS - results.score);
@@ -2871,6 +2867,7 @@
       part1: parts[0],
       part2: parts[1],
       part3: parts[2],
+      passage1: parts[0], passage2: parts[1], passage3: parts[2],
       p1Wrong: wq[1].join(", "),
       p2Wrong: wq[2].join(", "),
       p3Wrong: wq[3].join(", "),
@@ -3532,6 +3529,26 @@ new MutationObserver(sync).observe(document.body,{attributes:true,subtree:true,a
 sync();
 })();
 </script>
-<!-- /LU guide popup -->
+<!-- /LU guide popup --><!-- LU no-cycle -->
+<script>(function(){
+ function norm(s){return String(s||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();}
+ function pick(name){ /* bai da lam truoc day (co chu ky cu) van mo lai duoc */
+  var best=null,t=-1;
+  function see(a,n){ if(a&&a.cycleId&&norm(n)===name){var x=+new Date(a.submittedAt||a.startedAt||0); if(x>=t){t=x;best=a.cycleId;}} }
+  try{
+   if(typeof TEST_ID!=='undefined'){(JSON.parse(localStorage.getItem('ielts_reading_attempts_v1'))||[]).forEach(function(a){if(a.testId===TEST_ID)see(a,a.studentName);});}
+   if(typeof TEST_CONFIG!=='undefined'){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('ielts:v2:'+TEST_CONFIG.testId+':')===0&&!/:check$/.test(k)){var a=JSON.parse(localStorage.getItem(k));see(a,a&&a.name);}}}
+  }catch(e){}
+  return best||'CYCLE-01';
+ }
+ function sync(){
+  var s=document.getElementById('cycleId')||document.getElementById('cycle-id'), n=document.getElementById('studentName')||document.getElementById('student-name');
+  if(!s||!n)return; var v=pick(norm(n.value));
+  if(![].some.call(s.options,function(o){return o.value===v;}))s.add(new Option(v,v));
+  s.value=v;
+ }
+ window.addEventListener('click',sync,true); window.addEventListener('keydown',sync,true); window.addEventListener('input',sync,true);
+})();</script>
+<!-- /LU no-cycle -->
 </body>
 </html>

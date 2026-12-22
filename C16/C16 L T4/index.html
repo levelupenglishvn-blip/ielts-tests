@@ -778,13 +778,14 @@ body.save-pending #result .score-row{filter:none}
 <div class="notice-box warning">⚠️ Để có thể xem lại bài sau này, hãy sử dụng đúng một trình duyệt và không sử dụng chế độ ẩn danh.</div>
 <p class="help">Giữ nguyên trang này trong suốt quá trình làm bài. Nếu tải lại trang, hãy nhập đúng họ tên đã dùng trước đó: đồng hồ vẫn tiếp tục chạy và phần audio đã bỏ lỡ sẽ không được phát lại.</p>
 <div class="entry-section-title">Thông tin học viên</div>
-<label for="studentName">Họ và tên</label><input id="studentName" maxlength="120" autocomplete="name" placeholder="Nhập đầy đủ họ và tên có dấu tiếng Việt"><ul class="field-hint-list"><li>Nhập đầy đủ họ và tên có dấu tiếng Việt</li><li>Không viết tắt, không bỏ dấu</li><li>Ví dụ: <strong>Phạm Thị Hương</strong></li></ul>
+<label for="studentName">Họ và tên</label><input id="studentName" maxlength="120" autocomplete="name" placeholder="Nhập đầy đủ họ và tên có dấu tiếng Việt">
+<select id="cycleId" hidden style="display:none" aria-hidden="true"><option value="CYCLE-01" selected>CYCLE-01</option><option value="CYCLE-02">CYCLE-02</option></select><ul class="field-hint-list"><li>Nhập đầy đủ họ và tên có dấu tiếng Việt</li><li>Không viết tắt, không bỏ dấu</li><li>Ví dụ: <strong>Phạm Thị Hương</strong></li></ul>
 <input type="hidden" id="cycleId" value="C16-T4">
 <div class="field-error" id="infoError"></div>
 <div class="entry-actions-row"><button type="button" class="exam-button" id="infoContinueBtn">Tiếp tục</button></div>
 </div>
 <div id="entry-step-confirm" hidden>
-<p class="instructions">Bạn chắc chắn đã điền đúng họ tên và Chu kỳ ôn thi chưa?</p>
+<p class="instructions">Bạn chắc chắn đã điền đúng họ tên chưa?</p>
 <div class="confirm-name-box" id="confirmInfoBox"></div>
 <label class="checkbox-row"><input type="checkbox" id="confirmCheckbox"><span>Tôi đã kiểm tra và xác nhận thông tin của mình.</span></label>
 <div class="entry-actions-row"><button type="button" class="exam-button secondary" id="confirmBackBtn">Quay lại</button><button type="button" class="exam-button" id="confirmContinueBtn" disabled>Tiếp tục</button></div>
@@ -1406,7 +1407,7 @@ async function continueAudio(){
 }
 async function start(){
  const rawName=$('studentName').value.trim(),cycle=$('cycleId').value.trim();
- if(!rawName||!cycle){$('startError').textContent='Vui lòng nhập họ tên và chọn Chu kỳ ôn thi.';return;}
+ if(!rawName||!cycle){$('startError').textContent='Vui lòng nhập họ tên.';return;}
  const nameCheck=validateStudentName(rawName);
  if(!nameCheck.valid){$('startError').textContent=nameCheck.error;return;}
  const name=nameCheck.normalized;
@@ -1425,7 +1426,7 @@ async function start(){
     const t=now();attempt={id:makeAttemptId(),name,cycleId:cycle,phase:'listening',answers:{},startedAt:t,audioEndsAt:t+audio.duration*1000,reviewEndsAt:t+audio.duration*1000+120000,lastNow:t,interrupted:false};
    }else if(attempt.phase==='listening')attempt.interrupted=true;
    anchorWall=Math.max(Date.now(),attempt.lastNow);anchorMono=performance.now();persist();
-   $('startScreen').hidden=true;$('exam').hidden=false;$('partNav').hidden=false;$('candidate').textContent=`${attempt.name} · ${attempt.cycleId}`;
+   $('startScreen').hidden=true;$('exam').hidden=false;$('partNav').hidden=false;$('candidate').textContent=`${attempt.name}`;
    buildFullQnav();restoreAnswers();showPart(1);
    const firstPill=document.querySelector('#qnavInner .qnav-pill');
    if(firstPill)setCurrentQuestion(firstPill.dataset.q);
@@ -1552,13 +1553,12 @@ $('infoContinueBtn').onclick=()=>{
  const rawName=$('studentName').value.trim(),cycle=$('cycleId').value.trim();
  const infoError=$('infoError');
  infoError.textContent='';
- if(!rawName||!cycle){infoError.textContent='Vui lòng nhập họ tên và chọn Chu kỳ ôn thi.';return;}
+ if(!rawName||!cycle){infoError.textContent='Vui lòng nhập họ tên.';return;}
  const nameCheck=validateStudentName(rawName);
  if(!nameCheck.valid){infoError.textContent=nameCheck.error;return;}
  $('confirmInfoBox').innerHTML='';
  const strong=document.createElement('strong');strong.textContent=nameCheck.normalized;
- const cycleLine=document.createTextNode('Chu kỳ ôn thi: '+cycle);
- $('confirmInfoBox').append(strong,cycleLine);
+ $('confirmInfoBox').append(strong);
  $('confirmCheckbox').checked=false;
  $('confirmContinueBtn').disabled=true;
  showEntryStep('entry-step-confirm');
@@ -2412,6 +2412,26 @@ new MutationObserver(sync).observe(document.body,{attributes:true,subtree:true,a
 sync();
 })();
 </script>
-<!-- /LU guide popup -->
+<!-- /LU guide popup --><!-- LU no-cycle -->
+<script>(function(){
+ function norm(s){return String(s||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();}
+ function pick(name){ /* bai da lam truoc day (co chu ky cu) van mo lai duoc */
+  var best=null,t=-1;
+  function see(a,n){ if(a&&a.cycleId&&norm(n)===name){var x=+new Date(a.submittedAt||a.startedAt||0); if(x>=t){t=x;best=a.cycleId;}} }
+  try{
+   if(typeof TEST_ID!=='undefined'){(JSON.parse(localStorage.getItem('ielts_reading_attempts_v1'))||[]).forEach(function(a){if(a.testId===TEST_ID)see(a,a.studentName);});}
+   if(typeof TEST_CONFIG!=='undefined'){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('ielts:v2:'+TEST_CONFIG.testId+':')===0&&!/:check$/.test(k)){var a=JSON.parse(localStorage.getItem(k));see(a,a&&a.name);}}}
+  }catch(e){}
+  return best||'CYCLE-01';
+ }
+ function sync(){
+  var s=document.getElementById('cycleId')||document.getElementById('cycle-id'), n=document.getElementById('studentName')||document.getElementById('student-name');
+  if(!s||!n)return; var v=pick(norm(n.value));
+  if(![].some.call(s.options,function(o){return o.value===v;}))s.add(new Option(v,v));
+  s.value=v;
+ }
+ window.addEventListener('click',sync,true); window.addEventListener('keydown',sync,true); window.addEventListener('input',sync,true);
+})();</script>
+<!-- /LU no-cycle -->
 </body>
 </html>
